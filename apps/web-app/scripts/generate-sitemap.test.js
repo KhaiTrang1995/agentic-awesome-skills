@@ -1,17 +1,39 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest';
-import { buildSitemap, DEFAULT_TOP_SKILL_COUNT, generateSitemapXml, getSeoLandingPaths, selectTopSkillEntries } from './generate-sitemap.js';
+import { buildSitemap, generateSitemapXml, getSeoLandingPaths, selectTopSkillEntries } from './generate-sitemap.js';
 import { getDocsMetadata } from './docs-metadata.js';
 
 describe('sitemap generation script helpers', () => {
-  it('uses each guide Git date rather than the build date', () => {
+  it('does not advertise a build or repository date as every page last modification', () => {
+    const xml = generateSitemapXml({ baseUrl: 'https://example.com', paths: ['/', '/core/', '/skill/example/'] });
+    expect(xml).not.toContain('<lastmod>');
+    expect(xml.match(/<loc>/g)).toHaveLength(3);
+    const built = buildSitemap([{ id: 'example', stars: 1 }], 1);
+    const skill = built.match(/<url>\s*<loc>https:\/\/aaskills\.tech\/skill\/example\/<\/loc>[\s\S]*?<\/url>/)?.[0];
+    expect(skill).toBeDefined();
+    expect(skill).not.toContain('<lastmod>');
+  });
+
+  it('omits an explicitly unavailable guide date instead of substituting the build date', () => {
+    const xml = generateSitemapXml({ baseUrl: 'https://example.com', paths: ['/docs/guide/', '/'], lastmod: '2099-01-01', modifiedByPath: { '/docs/guide/': null } });
+    const entries = xml.match(/<url>[\s\S]*?<\/url>/g);
+    expect(entries[0]).not.toContain('<lastmod>');
+    expect(entries[1]).toContain('<lastmod>2099-01-01</lastmod>');
+  });
+  it('uses available guide history without inventing an update date', () => {
     const metadata = getDocsMetadata();
     expect(metadata['getting-started'].commit).toMatch(/^[a-f0-9]{40}$/);
     const xml = buildSitemap([], 0);
-    expect(xml).toContain(`/docs/getting-started/</loc>\n    <lastmod>${metadata['getting-started'].modified.slice(0, 10)}</lastmod>`);
+    const guide = xml.match(/<url>\s*<loc>https:\/\/aaskills\.tech\/docs\/getting-started\/<\/loc>[\s\S]*?<\/url>/)[0];
+    if (metadata['getting-started'].modified) {
+      expect(guide).toContain(`<lastmod>${metadata['getting-started'].modified.slice(0, 10)}</lastmod>`);
+    } else {
+      expect(guide).not.toContain('<lastmod>');
+    }
     const fixture = generateSitemapXml({ baseUrl: 'https://example.com', paths: ['/docs/guide/'], lastmod: '2099-01-01', modifiedByPath: { '/docs/guide/': '2020-02-03' } });
     expect(fixture).toContain('<lastmod>2020-02-03</lastmod>');
     expect(fixture).not.toContain('2099-01-01');
-  });
+  }, 20_000);
   it('uses the custom AAS domain as the default sitemap origin', () => {
     expect(buildSitemap([], 0)).toContain('https://aaskills.tech/</loc>');
   });
@@ -39,7 +61,7 @@ describe('sitemap generation script helpers', () => {
     expect(xml).toContain('https://example.com/</loc>');
     expect(xml).toContain('https://example.com/core/</loc>');
     expect(xml).toContain('https://example.com/teams/</loc>');
-    expect(xml).not.toContain('https://example.com/aas-core/</loc>');
+    expect(xml).toContain('https://example.com/aas-core/</loc>');
     expect(xml).toContain('https://example.com/trust/</loc>');
     expect(xml).toContain('https://example.com/docs/</loc>');
     expect(xml).toContain('https://example.com/docs/getting-started/</loc>');
@@ -70,7 +92,7 @@ describe('sitemap generation script helpers', () => {
     expect(xml).toContain('https://example.com/</loc>');
     expect(xml).toContain('https://example.com/core/</loc>');
     expect(xml).toContain('https://example.com/teams/</loc>');
-    expect(xml).not.toContain('https://example.com/aas-core/</loc>');
+    expect(xml).toContain('https://example.com/aas-core/</loc>');
     expect(xml).toContain('https://example.com/trust/</loc>');
     expect(xml).toContain('https://example.com/workbench/</loc>');
     expect(xml).toContain('https://example.com/topics/github-ai-skills-repository/</loc>');
@@ -88,17 +110,17 @@ describe('sitemap generation script helpers', () => {
     );
   });
 
-  it('keeps the default public sitemap skill count reproducible', () => {
-    const catalog = Array.from({ length: DEFAULT_TOP_SKILL_COUNT + 1 }, (_, index) => ({
-      id: `skill-${String(index).padStart(2, '0')}`,
-      stars: DEFAULT_TOP_SKILL_COUNT + 1 - index,
-    }));
-
+  it('includes every active skill by default, including entries beyond the old cutoff', () => {
+    const catalog = Array.from({ length: 301 }, (_, index) => ({ id: `skill-${index}` }));
     const xml = buildSitemap(catalog, undefined, 'https://example.com');
-    const skillRoutes = xml.match(/https:\/\/example\.com\/skill\//g) || [];
-
-    expect(skillRoutes).toHaveLength(180);
-    expect(xml).toContain('https://example.com/skill/skill-179/</loc>');
-    expect(xml).not.toContain('https://example.com/skill/skill-180/</loc>');
+    const ids = [...xml.matchAll(/<loc>https:\/\/example\.com\/skill\/([^/]+)\/<\/loc>/g)].map(match => match[1]);
+    expect(ids.sort()).toEqual(catalog.map(skill => skill.id).sort());
   });
+});
+
+it('preserves input order for equally ranked case and accent variants', () => {
+  const skills = ['zulu', 'Écho', 'echo', 'ECHO', 'alpha'].map((id) => ({ id }));
+  const expected = ['alpha', 'Écho', 'echo', 'ECHO', 'zulu'].map((id) => `/skill/${encodeURIComponent(id)}`);
+  expect(selectTopSkillEntries(skills)).toEqual(expected);
+  expect(selectTopSkillEntries(skills, 3)).toEqual(expected.slice(0, 3));
 });

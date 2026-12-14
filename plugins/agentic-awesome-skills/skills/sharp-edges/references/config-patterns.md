@@ -1,5 +1,8 @@
 # Configuration Security Patterns
 
+> Catalog correction (CC-BY-SA-4.0 adaptation; original attribution/license in UPSTREAM-NOTICE.md): snippets are isolated teaching fragments, not production implementations or an assertion of exploitability. Confirm the installed language/library version, trust boundary, reachable input and impact. Use inert local fixtures only; do not execute the intentionally unsafe snippets, untrusted audited code or destructive payloads. No network attack or configuration change is authorized by this guide.
+
+
 Dangerous configuration patterns that enable security failures.
 
 ## Zero/Empty/Null Semantics
@@ -83,9 +86,17 @@ sanitize_input: false
 **Pattern**: Any boolean that disables a security control.
 
 **The typo problem:**
+Each alternative below is a separate invalid input for a strict Boolean field. Reject all three before applying a configuration.
+
 ```yaml
 verify_ssl: fasle   # Typo - what does the parser do?
+```
+
+```yaml
 verify_ssl: "false" # String "false" - truthy in many languages!
+```
+
+```yaml
 verify_ssl: 0       # Integer 0 - falsy, but is it valid?
 ```
 
@@ -150,13 +161,9 @@ encryption_disabled: true
 ```yaml
 # In config file
 verify_ssl: true
-
-# But overrideable by environment?
-VERIFY_SSL=false  # Which wins?
-
-# And command line?
---no-verify-ssl   # Now there are three sources
 ```
+
+An environment setting such as `VERIFY_SSL=false` and an explicit command-line override can conflict with the file. Define precedence and reject insecure combinations.
 
 **Fix**: Document precedence clearly; warn on conflicts; fail on contradictions.
 
@@ -170,7 +177,7 @@ export DATABASE_PASSWORD="secret"
 export API_KEY="sk_live_xxx"
 
 # Risks:
-# - Visible in process listings (ps aux)
+# - May be exposed by privileged process inspection, dumps or platform-specific tools; ordinary ps aux typically lists arguments, not all environment variables
 # - Inherited by child processes
 # - Logged in error dumps
 # - Visible in container inspection
@@ -288,7 +295,7 @@ new NetworkConfig(callbackUrl: 'javascript:alert(1)');
 
 **Detection**: String constructor parameters named `host`, `hostname`, `domain`, `*_url`, `*_uri`, `endpoint`, `callback*` without validation.
 
-**Fix**: Validate format at construction:
+**Fix**: Validate format at construction; this alone does not authorize a network destination or prevent SSRF. Enforce approved schemes/hosts, DNS/IP policy, redirects and egress controls at request time:
 
 ```php
 public function __construct(public string $hostname = 'localhost') {

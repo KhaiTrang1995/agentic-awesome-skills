@@ -13,7 +13,9 @@
     ".agents/plugins/",
     ".claude-plugin/plugin.json",
     ".claude-plugin/marketplace.json",
-    "plugins/"
+    "plugins/",
+    "data/distribution-snapshot.json",
+    "data/release-cycle.json"
   ],
   "mixedFiles": [
     "README.md",
@@ -38,6 +40,7 @@
     "package.json",
     "package-lock.json",
     "README.md",
-    "docs/users/aas-core.md"
+    "docs/users/aas-core.md",
+    "data/release-cycle.json"
   ]
 }

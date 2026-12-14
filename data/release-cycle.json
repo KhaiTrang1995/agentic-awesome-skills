@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "repository": "sickn33/agentic-awesome-skills",
+  "version": "22.3.0",
+  "main": "f4cbffc042b53f272832fb20b489ce558d86e47b",
+  "prs": [
+    3134,
+    3111,
+    3110,
+    3109,
+    3107,
+    3106,
+    3105,
+    3104,
+    3103,
+    3099,
+    3098,
+    3097,
+    3096,
+    3095,
+    3093,
+    3077,
+    3076,
+    3075,
+    3074,
+    3067,
+    3066,
+    3065,
+    3064
+  ],
+  "pulls": [
+    {
+      "number": 3134,
+      "head": "16e2c7848a98b2c7bef56de4ac36c9f0407e5d02",
+      "merge": null,
+      "closedAt": "2026-12-13T12:42:08Z"
+    },
+    {
+      "number": 3111,
+      "head": "33d9c99d026767ab528111ab70262266b298f9d4",
+      "merge": null,
+      "closedAt": "2026-12-13T12:42:12Z"
+    },
+    {
+      "number": 3110,
+      "head": "7250f570b525fb781550684a2da6d3e2266e5657",
+      "merge": null,
+      "closedAt": "2026-12-13T12:52:59Z"
+    },
+    {
+      "number": 3109,
+      "head": "8ae5d967b46073fe9583bf55b08b182f8e8b4462",
+      "merge": null,
+      "closedAt": "2026-12-13T12:52:58Z"
+    },
+    {
+      "number": 3107,
+      "head": "c66f373a90984d827a755b3c2652e6e0810c56d6",
+      "merge": null,
+      "closedAt": "2026-12-13T12:52:55Z"
+    },
+    {
+      "number": 3106,
+      "head": "99668c496ef991ec58411b2c30f05ed0737603dd",
+      "merge": null,
+      "closedAt": "2026-12-13T12:41:39Z"
+    },
+    {
+      "number": 3105,
+      "head": "da6413a185c626623ab9592b59a6d2b093d541e2",
+      "merge": null,
+      "closedAt": "2026-12-13T12:41:36Z"
+    },
+    {
+      "number": 3104,
+      "head": "26618fdcbd102a39657667018ecd42319ec56ee3",
+      "merge": null,
+      "closedAt": "2026-12-13T12:42:16Z"
+    },
+    {
+      "number": 3103,
+      "head": "f140d0f531ef96730affa0fcef9154a01a07d81e",
+      "merge": null,
+      "closedAt": "2026-12-13T12:52:56Z"
+    },
+    {
+      "number": 3099,
+      "head": "05258d20e95078f209b8f5aaa98f9665ea79674d",
+      "merge": null,
+      "closedAt": "2026-12-13T12:41:32Z"
+    },
+    {
+      "number": 3098,
+      "head": "81d4b39f354eb2440d709623a7a709df8f981b48",
+      "merge": null,
+      "closedAt": "2026-12-13T12:41:29Z"
+    },
+    {
+      "number": 3097,
+      "head": "752425127af2fb7177b99e270d66a28cbefaeeab",
+      "merge": null,
+      "closedAt": "2026-12-13T12:52:55Z"
+    },
+    {
+      "number": 3096,
+      "head": "8abf33d4d406a01f45a61b505d64c341ec11501f",
+      "merge": null,
+      "closedAt": "2026-12-13T12:52:55Z"
+    },
+    {
+      "number": 3095,
+      "head": "4287df5d388613d520c048be03a35739fa74f9c1",
+      "merge": null,
+      "closedAt": "2026-12-13T12:42:23Z"
+    },
+    {
+      "number": 3093,
+      "head": "b6134b587c09cc39b94b7f101766c0e39277c0da",
+      "merge": null,
+      "closedAt": "2026-12-13T12:52:52Z"
+    },
+    {
+      "number": 3077,
+      "head": "a8773af142eaf89ba0bbdcafc42ddb1ac1895980",
+      "merge": null,
+      "closedAt": "2026-12-13T12:42:19Z"
+    },
+    {
+      "number": 3076,
+      "head": "da013998c34e244752c652f63f29c781ed285378",
+      "merge": null,
+      "closedAt": "2026-12-13T12:52:51Z"
+    },
+    {
+      "number": 3075,
+      "head": "c6f130af3adc0481a2c6f0a8570c6ba85e9ce26c",
+      "merge": null,
+      "closedAt": "2026-12-13T12:52:52Z"
+    },
+    {
+      "number": 3074,
+      "head": "763704ba82bb2b9e9c8c26e449dad07885b05d39",
+      "merge": null,
+      "closedAt": "2026-12-13T12:52:52Z"
+    },
+    {
+      "number": 3067,
+      "head": "9c9ca174b8b6274e5c4686312508a1a4cdbdabe9",
+      "merge": null,
+      "closedAt": "2026-12-13T12:41:26Z"
+    },
+    {
+      "number": 3066,
+      "head": "b34ed7487228b1e80bab291a5b89fb2d221a73a5",
+      "merge": null,
+      "closedAt": "2026-12-13T12:41:22Z"
+    },
+    {
+      "number": 3065,
+      "head": "a1c4740f2179022bdbb85ab1d7d7b742bd68e47b",
+      "merge": null,
+      "closedAt": "2026-12-13T12:41:19Z"
+    },
+    {
+      "number": 3064,
+      "head": "dfb668a30e3f2a657a1fb504b4464b6350081eef",
+      "merge": null,
+      "closedAt": "2026-12-13T12:41:15Z"
+    }
+  ],
+  "completedAt": "2026-12-13T13:09:45.184Z"
+}

@@ -50,7 +50,7 @@
  *   --timeout <dur>         Relay-side watchdog (default: off). Durations use h/m/s
  *                           strings like 30m or 2h. On expiry the opencode child is
  *                           killed and result.json gets status "timeout".
- *   --out-dir <dir>         Where to write run artifacts (default: a fresh dir under
+ *   --out-dir <dir>         Private directory for run artifacts (default: a fresh dir under
  *                           the system temp dir, so the repo under review stays clean).
  *   -h, --help              Show this help.
  *
@@ -72,8 +72,8 @@
  */
 
 import {spawn, execSync, execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, writeFileSync, renameSync, readFileSync, existsSync, appendFileSync } from "node:fs";
-import {join, resolve, basename, dirname } from "node:path";
+import { lstatSync, mkdirSync, mkdtempSync, writeFileSync, renameSync, readFileSync, existsSync, appendFileSync } from "node:fs";
+import {join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { constants, tmpdir } from "node:os";
 import { StringDecoder } from "node:string_decoder";
@@ -254,6 +254,9 @@ function parseArgs(argv) {
   if (opts.model !== null && opts.model.includes("#") && opts.variant !== null) {
     fail("--model already carries a variant (provider/model#variant); pass either that or --model plus --variant, not both");
   }
+  for (const field of ["agent", "session"]) {
+    if (opts[field] !== null && !SAFE_TOKEN.test(opts[field])) fail(`--${field} contains unsupported characters`);
+  }
   // The watchdog is relay-only (the opencode launch has no timeout flag), so a malformed
   // --timeout must fail loudly here - a silent no-watchdog fallback would be wrong.
   if (opts.timeout !== null && parseDuration(opts.timeout) === null) {
@@ -393,11 +396,6 @@ function gitTouchedFiles(cwd) {
   }
 }
 
-function timestamp() {
-  // Local script (not a workflow): Date is available and fine here.
-  return new Date().toISOString().replace(/[:.]/g, "-");
-}
-
 function buildArgv(opts, version) {
   const argv = ["run", "--format", "json"];
   if (opts.pure) argv.push("--pure");
@@ -432,8 +430,17 @@ function prepareRunDir(opts, brief) {
   const startedAt = new Date().toISOString();
   // Default the run dir to system temp so the repo under review stays pristine —
   // the touched-files report must show only OpenCode's edits, not relay's artifacts.
-  const outDir = opts.outDir || join(tmpdir(), "delegate-relay", `${basename(opts.cd) || "repo"}-${timestamp()}`);
-  mkdirSync(outDir, { recursive: true });
+  const outDir = opts.outDir || mkdtempSync(join(tmpdir(), "opencode-relay-"));
+  if (opts.outDir) {
+    mkdirSync(outDir, { recursive: true, mode: 0o700 });
+    const info = lstatSync(outDir);
+    if (!info.isDirectory() || (process.getuid && (info.uid !== process.getuid() || (info.mode & 0o077) !== 0))) {
+      fail("--out-dir must be a private directory owned by the current user");
+    }
+  }
+  for (const name of ["brief.txt", "events.jsonl", "final.txt", "result.json"]) {
+    if (existsSync(join(outDir, name))) fail(`refusing to reuse existing run artifacts: ${outDir}`);
+  }
   const run = {
     startedAt,
     eventsPath: join(outDir, "events.jsonl"),
@@ -441,8 +448,8 @@ function prepareRunDir(opts, brief) {
     briefPath: join(outDir, "brief.txt"),
     resultPath: join(outDir, "result.json"),
   };
-  writeFileSync(run.briefPath, brief, "utf8");
-  writeFileSync(run.eventsPath, "", "utf8");
+  writeFileSync(run.briefPath, brief, { encoding: "utf8", mode: 0o600, flag: "wx" });
+  writeFileSync(run.eventsPath, "", { encoding: "utf8", mode: 0o600, flag: "wx" });
   return run;
 }
 

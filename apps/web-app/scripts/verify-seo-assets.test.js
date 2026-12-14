@@ -1,8 +1,10 @@
+import { buildPluginsFallback, buildWorkbenchFallback } from './prerender-routes.js';
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
+  GITHUB_RELEASES_URL,
   assertManifest,
   assertIndexDiscoveryMeta,
   assertCoreCatalogDiscoveryMeta,
@@ -26,7 +28,10 @@ import {
 
 const FIXTURE_ROOT_URL = 'https://owner.github.io/repo/';
 const FIXTURE_SOCIAL_IMAGE_URL = 'https://owner.github.io/repo/social-card.png';
-const PACKAGE_URL = 'https://www.npmjs.com/package/agentic-awesome-skills';
+const CORE_CHECKOUT_COMMAND = 'node "$AAS_SOURCE/tools/bin/aas.js" mcp configure';
+const CORE_CHECKOUT_GUIDANCE = `npm publication is permanently disabled.
+Prepare a GitHub release checkout and run ${CORE_CHECKOUT_COMMAND}.
+https://aaskills.tech/docs/getting-started/#prepare-the-github-release-checkout`;
 
 describe('Bing Webmaster Tools verification metadata', () => {
   it('requires the current verification token', () => {
@@ -78,7 +83,7 @@ function currentIdentityJsonLd(routeUrl) {
       url: 'https://github.com/sickn33/agentic-awesome-skills',
       codeRepository: 'https://github.com/sickn33/agentic-awesome-skills',
       mainEntityOfPage: routeUrl,
-      sameAs: [...new Set([routeUrl, FIXTURE_ROOT_URL, 'https://www.npmjs.com/package/agentic-awesome-skills'])],
+      sameAs: [...new Set([routeUrl, FIXTURE_ROOT_URL, GITHUB_RELEASES_URL])],
     };
     entries.push({
       '@context': 'https://schema.org',
@@ -88,7 +93,7 @@ function currentIdentityJsonLd(routeUrl) {
       url: 'https://github.com/sickn33/agentic-awesome-skills',
       sameAs: [
         'https://x.com/AASkills_',
-        'https://www.npmjs.com/package/agentic-awesome-skills',
+        GITHUB_RELEASES_URL,
         FIXTURE_ROOT_URL,
       ],
     }, {
@@ -187,9 +192,9 @@ describe('seo assets verification helpers', () => {
     expect(() => analyzeSitemap(xml, { minSkillUrls: 1 })).not.toThrow();
   });
 
-  it('keeps the redirected Core overview out of the sitemap', () => {
+  it('accepts the standalone Core overview in the sitemap', () => {
     const xml = `<urlset><url><loc>${FIXTURE_ROOT_URL}</loc></url><url><loc>${FIXTURE_ROOT_URL}aas-core/</loc></url><url><loc>${FIXTURE_ROOT_URL}skill/agent-a/</loc></url></urlset>`;
-    expect(() => analyzeSitemap(xml, { minSkillUrls: 1 })).toThrow('unsupported non-skill routes');
+    expect(() => analyzeSitemap(xml, { minSkillUrls: 1 })).not.toThrow();
   });
 
   it('rejects undeclared non-skill routes outside the information page allowlist', () => {
@@ -399,7 +404,7 @@ describe('seo assets verification helpers', () => {
     );
   });
 
-  it('rejects a wrong-owner repository and a missing npm identity', () => {
+  it('rejects a wrong-owner repository and a missing GitHub Releases identity', () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'seo-assets-'));
     const distDir = path.join(tmpDir, 'dist');
     const routeUrl = FIXTURE_ROOT_URL;
@@ -413,13 +418,13 @@ describe('seo assets verification helpers', () => {
       'current repository URL',
     );
 
-    const missingPackage = currentIdentityJsonLd(routeUrl).map((entry) => {
+    const missingReleases = currentIdentityJsonLd(routeUrl).map((entry) => {
       if (!['Organization', 'SoftwareSourceCode'].includes(entry['@type'])) return entry;
-      return { ...entry, sameAs: (entry.sameAs || []).filter((value) => value !== PACKAGE_URL) };
+      return { ...entry, sameAs: (entry.sameAs || []).filter((value) => value !== GITHUB_RELEASES_URL) };
     });
-    writeRouteIdentityFixture(distDir, routeUrl, buildRouteIdentityHtml({ routeUrl, jsonLd: missingPackage }));
+    writeRouteIdentityFixture(distDir, routeUrl, buildRouteIdentityHtml({ routeUrl, jsonLd: missingReleases }));
     expect(() => assertPrerenderedRouteIdentities([routeUrl], distDir, '/repo', FIXTURE_ROOT_URL)).toThrow(
-      'SoftwareSourceCode JSON-LD sameAs must contain exactly the current route, catalog root, and npm package identities',
+      'SoftwareSourceCode JSON-LD sameAs must contain exactly the current route, catalog root, and GitHub release identities',
     );
   });
 
@@ -442,7 +447,7 @@ describe('seo assets verification helpers', () => {
       url: 'https://github.com/other-owner/legacy-agentic-awesome-skills',
       codeRepository: 'https://github.com/other-owner/legacy-agentic-awesome-skills',
       mainEntityOfPage: `${FIXTURE_ROOT_URL}topics/wrong/`,
-      sameAs: [FIXTURE_ROOT_URL, 'https://www.npmjs.com/package/agentic-awesome-skills'],
+      sameAs: [FIXTURE_ROOT_URL, GITHUB_RELEASES_URL],
     };
     const wrongNestedIdentity = currentIdentityJsonLd(routeUrl).map((entry) =>
       entry['@type'] === 'WebPage' ? { ...entry, about: nestedWrongSource } : entry,
@@ -686,7 +691,7 @@ describe('seo assets verification helpers', () => {
       # Agentic Awesome Skills
       AAS Core preview
       - Current release: V1.2.3.
-      The published package predates AAS Core.
+      The GitHub release predates AAS Core.
       1,678+ agentic skills with specialized plugins for Claude Code and Codex CLI.
       https://github.com/sickn33/agentic-awesome-skills
       https://aaskills.tech/workbench
@@ -701,7 +706,7 @@ describe('seo assets verification helpers', () => {
       # Agentic Awesome Skills
       AAS Core preview
       - Current release: V1.2.2.
-      The published package predates AAS Core.
+      The GitHub release predates AAS Core.
       1,678+ agentic skills with specialized plugins for Claude Code and Codex CLI.
       https://github.com/sickn33/agentic-awesome-skills
       https://aaskills.tech/workbench
@@ -711,22 +716,35 @@ describe('seo assets verification helpers', () => {
     expect(() => assertLlms(llms, { expectedReleaseLabel: 'V1.2.3' })).toThrow('current release');
   });
 
-  it('requires Core-capable release language when the package includes Core', () => {
+  it('requires GitHub checkout setup when the release includes Core', () => {
     const llms = `
       # Agentic Awesome Skills
       AAS Core preview
       - Current release: V15.0.0.
       This release includes AAS Core.
+      ${CORE_CHECKOUT_GUIDANCE}
       1,678+ agentic skills with specialized plugins for Claude Code and Codex CLI.
       https://github.com/sickn33/agentic-awesome-skills
       https://aaskills.tech/workbench
       Canonical source of truth: the GitHub repository is the primary project URL.
     `;
 
-    expect(() => assertLlms(llms, {
+    const options = {
       expectedReleaseLabel: 'V15.0.0',
       expectedCoreIncluded: true,
-    })).not.toThrow();
+    };
+    expect(() => assertLlms(llms, options)).not.toThrow();
+    expect(() => assertLlms(llms.replace(CORE_CHECKOUT_COMMAND, 'aas mcp configure'), options))
+      .toThrow(CORE_CHECKOUT_COMMAND);
+    for (const obsolete of [
+      'npx aas_core',
+      'npm exec --yes --package=aas_core@15.0.0 -- aas',
+      'https://www.npmjs.com/package/aas_core',
+    ]) {
+      expect(() => assertLlms(`${llms}\n${obsolete}`, options)).toThrow('npm distribution');
+    }
+    expect(() => assertLlms(`${llms}\nA fresh managed AAS Core MCP installation is unavailable.`, options))
+      .toThrow('fresh AAS Core setup as unavailable');
     expect(() => assertLlms(llms, {
       expectedReleaseLabel: 'V15.0.0',
       expectedCoreIncluded: false,
@@ -738,6 +756,7 @@ describe('seo assets verification helpers', () => {
       # Agentic Awesome Skills
       AAS Core preview
       This release includes AAS Core.
+      ${CORE_CHECKOUT_GUIDANCE}
       1,678+ agentic skills with specialized plugins for Claude Code and Codex CLI.
       https://github.com/sickn33/agentic-awesome-skills
       https://aaskills.tech/workbench
@@ -773,7 +792,7 @@ describe('seo assets verification helpers', () => {
       <html>
         <head>
           <title>Agentic Awesome Skills | Agent-first skill catalog and AAS Core</title>
-          <meta name="description" content="Open-source SKILL.md playbooks. Explore AAS Core for catalog search and plan preview." />
+          <meta name="description" content="Set up AAS Core from a GitHub release checkout for catalog search and plan preview." />
           <meta property="og:title" content="Agentic Awesome Skills | Agent-first skill catalog and AAS Core" />
           <meta property="og:description" content="Open-source SKILL.md playbooks. Explore AAS Core for catalog search and plan preview." />
           <meta name="twitter:title" content="Agentic Awesome Skills | Agent-first skill catalog and AAS Core" />
@@ -791,6 +810,8 @@ describe('seo assets verification helpers', () => {
     `;
 
     expect(() => assertIndexDiscoveryMeta(html)).not.toThrow();
+    expect(() => assertIndexDiscoveryMeta(html.replace('GitHub release checkout', 'local runtime')))
+      .toThrow('AAS Core setup source');
   });
 
   it('rejects stale count labels in rendered Core JSON-LD', () => {
@@ -956,7 +977,7 @@ describe('seo assets verification helpers', () => {
     fs.mkdirSync(path.dirname(routeFile), { recursive: true });
     fs.writeFileSync(
       routeFile,
-      '<html><head><title>AAS Specialized Plugins | 15 AI coding workflow packs</title><meta name="description" content="Compare 15 specialized plugin packs." /><meta property="og:title" content="AAS Specialized Plugins | AI coding workflow packs" /><script type="application/ld+json">[{"@context":"https://schema.org","@type":"CollectionPage"},{"@context":"https://schema.org","@type":"Organization"}]</script></head></html>',
+      '<html><head><title>AAS Specialized Plugins | 15 AI coding workflow packs</title><meta name="description" content="Compare 15 specialized plugin packs." /><meta property="og:title" content="AAS Specialized Plugins | AI coding workflow packs" /><script type="application/ld+json">[{"@context":"https://schema.org","@type":"CollectionPage"},{"@context":"https://schema.org","@type":"Organization"}]</script></head><body>' + buildPluginsFallback({ bundles: [{ id: 'example', name: 'Example', description: 'An example pack', skills: [{ id: 'example' }] }], siteBaseUrl: FIXTURE_ROOT_URL }) + '</body></html>',
     );
 
     const xml = `
@@ -968,6 +989,9 @@ describe('seo assets verification helpers', () => {
 
     const report = analyzeSitemap(xml, { minSkillUrls: 0 });
     expect(() => assertPrerenderedPluginRoutes(report.pluginUrls, distDir, report.normalizedRootPath)).not.toThrow();
+    expect(() => assertPrerenderedPluginRoutes(report.pluginUrls.map((url) => url.replace(/\/$/, '')), distDir, report.normalizedRootPath)).not.toThrow();
+    fs.writeFileSync(routeFile, fs.readFileSync(routeFile, 'utf8').replace(/<body>[\s\S]*<\/body>/, '<body><div id="root"></div></body>'));
+    expect(() => assertPrerenderedPluginRoutes(report.pluginUrls, distDir, report.normalizedRootPath)).toThrow('initial main content');
   });
 
   it('validates the prerendered workbench route and its in-memory review promise', () => {
@@ -977,7 +1001,7 @@ describe('seo assets verification helpers', () => {
     fs.mkdirSync(path.dirname(routeFile), { recursive: true });
     fs.writeFileSync(
       routeFile,
-      '<html><head><title>AAS Core Stack Review | Agentic Awesome Skills</title><meta name="description" content="Review an AAS Core stack and plan. Imports stay in memory and cannot install or apply changes." /></head></html>',
+      '<html><head><title>AAS Core Stack Review | Agentic Awesome Skills</title><meta name="description" content="Review an AAS Core stack and plan. Imports stay in memory and cannot install or apply changes." /></head><body>' + buildWorkbenchFallback({ siteBaseUrl: FIXTURE_ROOT_URL }) + '</body></html>',
     );
 
     const xml = `

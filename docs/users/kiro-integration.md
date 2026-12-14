@@ -1,5 +1,7 @@
 # Kiro CLI Integration Guide
 
+> Follow the [GitHub installation guide](getting-started.md#install-and-update-without-npm). For the installer commands below, first [prepare a source checkout](getting-started.md#use-the-installer-from-a-github-checkout).
+
 ## Overview
 
 This guide explains how to use Agentic Awesome Skills with **Kiro CLI**, AWS's agentic AI-powered coding assistant.
@@ -18,7 +20,7 @@ Kiro is AWS's agentic AI IDE that combines:
 
 Kiro's agentic capabilities are enhanced by skills that provide:
 
-- **Domain expertise** across 2,690+ specialized areas
+- **Domain expertise** across 3,778+ specialized areas
 - **Best practices** from Anthropic, OpenAI, Google, Microsoft, and AWS
 - **Workflow automation** for common development tasks
 - **AWS-specific patterns** for serverless, infrastructure, and cloud architecture
@@ -29,7 +31,7 @@ Kiro's agentic capabilities are enhanced by skills that provide:
 
 ```bash
 # Install to Kiro's default skills directory
-npx agentic-awesome-skills --kiro
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --kiro --skills brainstorming --dry-run
 ```
 
 This installs skills to `~/.kiro/skills/`
@@ -216,7 +218,7 @@ ls -la ~/.kiro/skills/
 
 # Reinstall if needed
 rm -rf ~/.kiro/skills
-npx agentic-awesome-skills --kiro
+node "$AAS_SOURCE/tools/bin/install.js" --tag v22.0.0 --kiro --skills brainstorming --dry-run
 ```
 
 ### Skill Not Found

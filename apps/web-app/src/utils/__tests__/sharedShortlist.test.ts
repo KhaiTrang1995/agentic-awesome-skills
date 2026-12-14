@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { buildSharedShortlistUrl, parseSharedShortlist } from '../sharedShortlist';
 
@@ -7,6 +8,13 @@ describe('shared shortlist links', () => {
     expect(url.pathname).toBe('/catalog/share/');
     expect(url.search).toBe('');
     expect(parseSharedShortlist(url.hash)).toEqual({ format: 1, version: '19.3.0', ids: ['security-audit', 'review'] });
+  });
+
+  it('accepts canonical catalog skill IDs containing dots and up to 200 characters', () => {
+    const ids = ['review.v2', `a${'x'.repeat(199)}`];
+    const url = new URL(buildSharedShortlistUrl(ids, '19.3.0', 'https://aaskills.tech', '/'));
+    expect(parseSharedShortlist(url.hash)?.ids).toEqual(ids);
+    expect(() => buildSharedShortlistUrl([`a${'x'.repeat(200)}`], '19.3.0', 'https://aaskills.tech', '/')).toThrow();
   });
 
   it('rejects malformed, oversized, duplicate or extra private fields', () => {

@@ -7,6 +7,1328 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+<!--
+Release entry template
+Copy this structure above the latest release. Use the actual tag diff, lead
+with user-facing changes, and credit contributors with their GitHub handles
+and merged PR links. Write a short opening paragraph and keep at least one
+nonempty section. Use bullets for every section entry and indent continuation
+lines. Omit sections with no entries and keep the order below.
+
+## [X.Y.Z] - YYYY-MM-DD - "Release title"
+
+Summarize the most important change for users in one short paragraph.
+
+### New skills
+
+- Describe the new catalog skills and what they enable.
+
+### Improvements
+
+- Describe changes to existing skills, Core, or the site.
+
+### Security and distribution
+
+- Describe security fixes, compatibility changes, or distribution updates.
+
+### Contributors
+
+- Credit each contributor with their GitHub handle and merged PR link.
+-->
+
+## [Unreleased]
+
+### Added
+
+- Dan McAteer’s [be-delusional](skills/be-delusional/SKILL.md) turns a modest request into a measurable stretch goal with explicit constraints and a way to verify the result.
+
+## [22.3.0] - 2026-12-13 - "Game development, animation and reliable automation"
+
+The catalog grows from 3,475 to 3,778 skills. This release adds 303 guides and revises 684 existing ones, with new workflows for building games, producing animation and checking command-line tools.
+
+### New skills
+
+- Explore 288 game and animation guides covering topics such as Bevy systems, character behavior, Blender scenes, accessible motion and frame timing.
+- Plan narrated science explainers with `3d-science-shorts` and prepare local narration with VoxCPM2 using an authorized voice.
+- Check both ends of a Git rename, preserve PowerShell arguments and timestamps, and test that previews leave files untouched and failures reach CI.
+- Check file placement with Layer Guard, audit commission assumptions in MT5 reports, review potential YouTube sponsors and proof USPS mail before approving a send.
+- Estimate parcel costs with explicit assumptions, review English edits with ClearProse, compare Kickinpon workflows and check MCP directory entries for duplicates.
+
+### Improvements
+
+- Align the Remotion runtime and CLI at 4.0.545 across all three rendering examples.
+- Search the catalog faster and check offline content reads. The README now includes a short introduction to AAS and AAS Core.
+- Follow worked examples for choosing between related skills, checking thesis evidence and editing prose while preserving meaning.
+- Switch from WebRouter research to browser interaction for authorized dynamic pages and distinguish LintLang input errors from findings.
+
+### Security and distribution
+
+- Keep recovery files private on POSIX with Hermes Blind 0.4.1 and keep private or signed URLs out of hosted extraction.
+- Isolate skill memory, narrow Core content access and require fresh review for files moved across skill boundaries.
+
+### Contributors
+
+- Thanks to @rhinorescuejason-cpu for [voxcpm-local-voice-design-clone (#3074)](https://github.com/sickn33/agentic-awesome-skills/pull/3074).
+- Thanks to @AIPID72 for [mt5-backtest-ecn-auditor (#3075)](https://github.com/sickn33/agentic-awesome-skills/pull/3075).
+- Thanks to @theguysaccount for [mcpmails-physical (#3076)](https://github.com/sickn33/agentic-awesome-skills/pull/3076).
+- Thanks to @ShianMike for [five Git and PowerShell guides (#3093)](https://github.com/sickn33/agentic-awesome-skills/pull/3093).
+- Thanks to @slurpsyrup for [youtube-sponsor-discovery (#3096)](https://github.com/sickn33/agentic-awesome-skills/pull/3096).
+- Thanks to @ztxtech for [layer-guard (#3097)](https://github.com/sickn33/agentic-awesome-skills/pull/3097).
+- Thanks to @yogev-nimble for [webrouter-research (#3103)](https://github.com/sickn33/agentic-awesome-skills/pull/3103).
+- Thanks to @twtdata for [the X trends archive reference (#3107)](https://github.com/sickn33/agentic-awesome-skills/pull/3107).
+- Thanks to @roli-lpci for [lintlang-audit (#3109)](https://github.com/sickn33/agentic-awesome-skills/pull/3109).
+- Thanks to @roli-lpci for [hermes-blind (#3110)](https://github.com/sickn33/agentic-awesome-skills/pull/3110).
+- Thanks to @Shomiko for [Kickinpon (#3077)](https://github.com/sickn33/agentic-awesome-skills/pull/3077).
+- Thanks to @theguysaccount for [MCP distribution review (#3095)](https://github.com/sickn33/agentic-awesome-skills/pull/3095).
+- Thanks to @crazyleg for [ClearProse (#3104)](https://github.com/sickn33/agentic-awesome-skills/pull/3104).
+- Thanks to @folkkey for [parcel cost estimates (#3111)](https://github.com/sickn33/agentic-awesome-skills/pull/3111).
+- Thanks to @hboon for [the LinkBunny reference (#3134)](https://github.com/sickn33/agentic-awesome-skills/pull/3134).
+
+## [22.2.0] - 2026-12-12 - "Real-Time Communication, SQL and Media Workflows"
+
+AAS adds 41 skills, bringing the catalog to 3,475. This release covers Tencent RTC integrations, SQL correctness, video editing and independent acceptance checks.
+
+### New skills
+
+- Choose among 14 Tencent RTC guides for calls, chat, conferencing, push notifications, voice assistants and SDK log analysis. The guides distinguish local documentation from the separately installed runtime.
+- Check time-zone boundaries in DuckDB, handle SQLite transactions and write conflicts, and calculate running totals when rows share a sort key. Five SQL guides include verification examples.
+- Plan, build and independently verify an increment with the four three-session skills. Save evidence with `task-archive`, evaluate work with `hermes-rubric-assessment-gate` and inspect MCP results with `surfaceloom-verify`.
+- Annotate frames, align speaker captions, review timelines and edit hosted video with `video-annotator`, `whisperx-diarized-captions`, `vidnavigator-watch` and `vidmoat-editing`. Check public clip metrics with `cutline-drops`.
+- Create editable draw.io diagrams, plan a GreatPages landing page and design bilingual interfaces with `suzhe-ui`. Inventory WordPress ACF fields and review web accessibility and consent signals.
+- Review invoice arithmetic and backtest assumptions, research public sources with `suprsonic-web-data` and `shapers-x402`, and compare disclosed cashback offers with `dark-money`.
+
+### Improvements
+
+- Validate the checksum before comparing modern and legacy Nano addresses. Keep the approved request and idempotency key together when retrying a YIR media job.
+- Preview a pinned skill by name when GitHub CLI cannot find its directory. Discover ten additional community resources in the README.
+
+### Security and distribution
+
+- Raise the compressed runtime package limit from 64 to 80 MiB for the larger catalog. The 192 MiB extraction limit and integrity checks remain in place.
+- Bundle the Apache-2.0 license with `lintlang-audit`. Keep RTC signing keys on the server and limit VidNavigator requests to its documented endpoint. The bundled video helper refuses to overwrite an existing output.
+
+### Contributors
+
+- Thanks to @AIPID72 ([#3056](https://github.com/sickn33/agentic-awesome-skills/pull/3056)).
+- Thanks to @allangreatsoftwares ([#3060](https://github.com/sickn33/agentic-awesome-skills/pull/3060)).
+- Thanks to @dhyabi2 ([#3057](https://github.com/sickn33/agentic-awesome-skills/pull/3057)).
+- Thanks to @Explor3Universe ([#3061](https://github.com/sickn33/agentic-awesome-skills/pull/3061)).
+- Thanks to @founden-bot ([#3052](https://github.com/sickn33/agentic-awesome-skills/pull/3052)).
+- Thanks to @fredabila ([#3049](https://github.com/sickn33/agentic-awesome-skills/pull/3049)).
+- Thanks to @GargantuaX ([#3055](https://github.com/sickn33/agentic-awesome-skills/pull/3055)).
+- Thanks to @gdfsdjj145 ([#3041](https://github.com/sickn33/agentic-awesome-skills/pull/3041), [#3053](https://github.com/sickn33/agentic-awesome-skills/pull/3053)).
+- Thanks to @Guerrier-florian ([#2992](https://github.com/sickn33/agentic-awesome-skills/pull/2992), [#2993](https://github.com/sickn33/agentic-awesome-skills/pull/2993)).
+- Thanks to @hatemmezlini ([#2996](https://github.com/sickn33/agentic-awesome-skills/pull/2996)).
+- Thanks to @ichenpipi ([#2994](https://github.com/sickn33/agentic-awesome-skills/pull/2994)).
+- Thanks to @Integerous ([#3011](https://github.com/sickn33/agentic-awesome-skills/pull/3011)).
+- Thanks to @ivklgn ([#3058](https://github.com/sickn33/agentic-awesome-skills/pull/3058)).
+- Thanks to @jamesdamonstone ([#3027](https://github.com/sickn33/agentic-awesome-skills/pull/3027)).
+- Thanks to @jeremy665 ([#3020](https://github.com/sickn33/agentic-awesome-skills/pull/3020)).
+- Thanks to @LeonEvo1103 ([#3050](https://github.com/sickn33/agentic-awesome-skills/pull/3050)).
+- Thanks to @Luca-Blight ([#3054](https://github.com/sickn33/agentic-awesome-skills/pull/3054)).
+- Thanks to @mikaozhao-dot ([#3042](https://github.com/sickn33/agentic-awesome-skills/pull/3042)).
+- Thanks to @oldsixxiaolv ([#3036](https://github.com/sickn33/agentic-awesome-skills/pull/3036)).
+- Thanks to @rarora2026-gif ([#3059](https://github.com/sickn33/agentic-awesome-skills/pull/3059)).
+- Thanks to @rhinorescuejason-cpu ([#3043](https://github.com/sickn33/agentic-awesome-skills/pull/3043)).
+- Thanks to @Robocular ([#3038](https://github.com/sickn33/agentic-awesome-skills/pull/3038)).
+- Thanks to @roli-lpci ([#3045](https://github.com/sickn33/agentic-awesome-skills/pull/3045), [#3046](https://github.com/sickn33/agentic-awesome-skills/pull/3046), [#3051](https://github.com/sickn33/agentic-awesome-skills/pull/3051)).
+- Thanks to @shawnlee1011 ([#3044](https://github.com/sickn33/agentic-awesome-skills/pull/3044)).
+- Thanks to @ShianMike ([#3048](https://github.com/sickn33/agentic-awesome-skills/pull/3048)).
+- Thanks to @Shomiko ([#3000](https://github.com/sickn33/agentic-awesome-skills/pull/3000)).
+- Thanks to @Sophie0609 ([#3047](https://github.com/sickn33/agentic-awesome-skills/pull/3047)).
+- Thanks to @tunglambk ([#3039](https://github.com/sickn33/agentic-awesome-skills/pull/3039)).
+- Thanks to @usernamap ([#3062](https://github.com/sickn33/agentic-awesome-skills/pull/3062)).
+- Thanks to @websanya ([#2999](https://github.com/sickn33/agentic-awesome-skills/pull/2999)).
+- Thanks to @xinyanghu7 ([#3063](https://github.com/sickn33/agentic-awesome-skills/pull/3063)).
+
+## [22.1.0] - 2026-12-10 - "Agent Memory, Media Pipelines, and Regulated Validation"
+
+AAS adds 22 skills, bringing the catalog to 3,434. The additions cover agent memory and code search, local media pipelines, regulated validation and filing readiness, Rust concurrency, and a split thesis and prose workflow set.
+
+### New skills
+
+- Recover earlier context: search past Claude Code, Codex, Gemini CLI, opencode, and Cursor sessions with `cocomem`, index a repository for semantic code search with `ccc`, and restore the original request from a session log with `hermes-blind`.
+- Close a session with `deja-reflect`, which reviews recurring command friction and stores confirmed durable project decisions.
+- Score a video from a music reference with `reelcue`, trim dead air and burn 9:16 karaoke captions with `faster-whisper-karaoke-silence-cutter`, and generate images, video, audio, and 3D through one Yir key with `yir-media`.
+- Compose image prompts and wire MCP-capable agents to hosted generation with `veida-image-studio`.
+- Install, migrate, and audit web and AI analytics with `a7s-analytics`, including AI-crawler traffic, Search Console coverage, Cloudflare errors, and revenue.
+- Reach many OpenAI-compatible models, 4K images, embeddings, and TTS from one `x-apikey` key, and screen inbound untrusted text with `little-canary` before an agent acts on it.
+- Fetch SEC EDGAR filings, Form 4 insider XML, XBRL ratios, and RAG chunks with `clearstream-sec-edgar-xbrl`.
+- Plan risk-based FDA Computer Software Assurance, GAMP 5, 21 CFR Part 11, and EU Annex 11 validation with `gxp-validation-csa`, and benchmark PAI and CMC rejection risk against 467 openFDA Complete Response Letters with `fda-crl-pai-cmc-readiness`.
+- Fix five Tokio concurrency problems with focused skills for `broadcast` lag recovery, `interval` missed ticks, `mpsc` send cancellation, `Notify` waiter registration, and `watch` update handling.
+- Extend the writing and research line with `compilative-thesis-supreme` for literature-review and theoretical theses and `antislop-prose-supreme` for bilingual prose audits.
+- Maintain a Mac with `mac-maintenance`: find verified duplicates, diagnose disk growth, audit stale Git worktrees and startup items, and restore approved Trash moves.
+
+### Improvements
+
+- Harden the prose audit script and the evidence review shared by `antislop-prose-supreme`, `compilative-thesis-supreme`, and `experimental-thesis-supreme`, and align the experimental thesis power, pre-registration, and delivery guidance with the new split.
+- Correct `taskade-automation` plan guidance: every Taskade plan, Free included, reaches the hosted MCP server, with per-person daily call limits of 100 on Free through 10,000 on Max and Enterprise.
+- Correct `structmint-automation` MCP arguments and configuration, add a recorded one-image sample capped at $0.01 per Actor event, and recover from a read-only run instead of repeating a billed launch.
+- Point the install snippets in `brooks-lint`, `linkedin-content-generator`, and `logic-lens` at the GitHub release checkout instead of npm.
+- Add OpenShortForm and DESIGN:OS CLI to the README Additional Sources, including their licensing, paid-call, and hosted-API boundaries.
+
+### Security and distribution
+
+- Retire npm distribution for good: the publish workflow is removed, AAS Core is set up from a local GitHub release checkout, and GitHub Releases plus Pages are the only distribution channels ([#3002](https://github.com/sickn33/agentic-awesome-skills/pull/3002)).
+- Give the Windows Core preview fixture private ownership so a local verification run cannot expose it to another account ([#3003](https://github.com/sickn33/agentic-awesome-skills/pull/3003)).
+
+### Contributors
+
+- Thanks to @badmonster0 ([#2997](https://github.com/sickn33/agentic-awesome-skills/pull/2997), [#2998](https://github.com/sickn33/agentic-awesome-skills/pull/2998)).
+- Thanks to @bmz404 ([#2991](https://github.com/sickn33/agentic-awesome-skills/pull/2991)).
+- Thanks to @clearstream-api ([#2990](https://github.com/sickn33/agentic-awesome-skills/pull/2990)).
+- Thanks to @GargantuaX ([#2978](https://github.com/sickn33/agentic-awesome-skills/pull/2978)).
+- Thanks to @hfmw ([#3005](https://github.com/sickn33/agentic-awesome-skills/pull/3005), [#3006](https://github.com/sickn33/agentic-awesome-skills/pull/3006)).
+- Thanks to @jangtrinh ([#2988](https://github.com/sickn33/agentic-awesome-skills/pull/2988)).
+- Thanks to @johnxie ([#2980](https://github.com/sickn33/agentic-awesome-skills/pull/2980)).
+- Thanks to @Kirandai ([#3001](https://github.com/sickn33/agentic-awesome-skills/pull/3001)).
+- Thanks to @liuxiaopai-ai ([#3008](https://github.com/sickn33/agentic-awesome-skills/pull/3008)).
+- Thanks to @NicolasMauro ([#2986](https://github.com/sickn33/agentic-awesome-skills/pull/2986)).
+- Thanks to @rhinorescuejason-cpu ([#2974](https://github.com/sickn33/agentic-awesome-skills/pull/2974)).
+- Thanks to @roli-lpci ([#3009](https://github.com/sickn33/agentic-awesome-skills/pull/3009), [#3010](https://github.com/sickn33/agentic-awesome-skills/pull/3010)).
+- Thanks to @ShianMike ([#2979](https://github.com/sickn33/agentic-awesome-skills/pull/2979)).
+- Thanks to @stqnbapxao-source ([#2981](https://github.com/sickn33/agentic-awesome-skills/pull/2981)).
+- Thanks to @thieuhoangviet ([#2989](https://github.com/sickn33/agentic-awesome-skills/pull/2989)).
+- Thanks to @vshulcz ([#3004](https://github.com/sickn33/agentic-awesome-skills/pull/3004)).
+
+## [22.0.0] - 2026-12-09 - "Release Verification, Design Research, and Agent Workflows"
+
+AAS adds 57 skills, bringing the catalog to 3,412. The additions cover release checks for fonts, offline maps, Linux desktop apps and digital archives, plus practical workflows for design research, media editing, and agent tools.
+
+### New skills
+
+- Verify OpenType variable fonts, GeoPackage offline maps, Flatpak and Linux desktop releases, and BagIt and OCFL preservation handoffs with forty focused checks.
+- Research design references, analyze creator posts and sales performance, and prepare evidence for EU and UK GMP inspections.
+- Master voiceovers in FFmpeg, edit footage in ChatCut, search an authorized photo collection, and integrate MoveKit exercise animations.
+- Work with local browser and desktop history, Lusor phones, Taskade projects, AgentsChat bots, StructMint document tools, and Floo deployments.
+- Add an experimental thesis workflow and an authorized OSINT exposure and operational security audit.
+
+### Improvements
+
+- Audit named Cursor rules with LintLang 0.9.0 and compare additional go-to-market API plans with Datacircle.
+- Improve hosted AAS Core query handling and runtime detection. Add a guide for using AAS Core in ChatGPT and restore reviewed bundle availability in Codex.
+- Add external source links for course packaging, educational role-play, product tours, media generation, and agent setup sharing.
+
+### Security and distribution
+
+- AAS v22 is distributed through GitHub Releases. npm publication is permanently disabled. A fresh managed AAS Core MCP installation is unavailable.
+- Align both Remotion dependencies across all three canonical fixture projects and update the optional StageShow preview dependency and lockfile.
+- Keep registry catalog updates, isolated runtime installs, and distribution verification working as the packaged catalog grows by sharing a bounded expanded-size limit for the verified npm archive.
+
+### Contributors
+
+- Thanks to @0xDrummer ([#2912](https://github.com/sickn33/agentic-awesome-skills/pull/2912)).
+- Thanks to @azandeporter ([#2918](https://github.com/sickn33/agentic-awesome-skills/pull/2918)).
+- Thanks to @EminBudak ([#2959](https://github.com/sickn33/agentic-awesome-skills/pull/2959)).
+- Thanks to @eren-commits ([#2924](https://github.com/sickn33/agentic-awesome-skills/pull/2924)).
+- Thanks to @hfmw ([#2932](https://github.com/sickn33/agentic-awesome-skills/pull/2932)).
+- Thanks to @hristo2612 ([#2960](https://github.com/sickn33/agentic-awesome-skills/pull/2960)).
+- Thanks to @illusivejosiah ([#2921](https://github.com/sickn33/agentic-awesome-skills/pull/2921)).
+- Thanks to @johnxie ([#2971](https://github.com/sickn33/agentic-awesome-skills/pull/2971)).
+- Thanks to @Koushik-Katkam ([#2933](https://github.com/sickn33/agentic-awesome-skills/pull/2933), [#2934](https://github.com/sickn33/agentic-awesome-skills/pull/2934), [#2935](https://github.com/sickn33/agentic-awesome-skills/pull/2935), [#2936](https://github.com/sickn33/agentic-awesome-skills/pull/2936)).
+- Thanks to @lanadenisehuertas ([#2953](https://github.com/sickn33/agentic-awesome-skills/pull/2953)).
+- Thanks to @leowio ([#2968](https://github.com/sickn33/agentic-awesome-skills/pull/2968)).
+- Thanks to @moxclaw ([#2961](https://github.com/sickn33/agentic-awesome-skills/pull/2961)).
+- Thanks to @OpenInterYRZ ([#2943](https://github.com/sickn33/agentic-awesome-skills/pull/2943)).
+- Thanks to @pdonohoe02 ([#2969](https://github.com/sickn33/agentic-awesome-skills/pull/2969)).
+- Thanks to @rhinorescuejason-cpu ([#2911](https://github.com/sickn33/agentic-awesome-skills/pull/2911)).
+- Thanks to @roli-lpci ([#2967](https://github.com/sickn33/agentic-awesome-skills/pull/2967)).
+- Thanks to @sightradar-code ([#2922](https://github.com/sickn33/agentic-awesome-skills/pull/2922)).
+- Thanks to @stqnbapxao-source ([#2913](https://github.com/sickn33/agentic-awesome-skills/pull/2913)).
+- Thanks to @swswordholy-tech ([#2923](https://github.com/sickn33/agentic-awesome-skills/pull/2923)).
+- Thanks to @waynehamadi ([#2966](https://github.com/sickn33/agentic-awesome-skills/pull/2966)).
+- Thanks to @yogev-nimble ([#2919](https://github.com/sickn33/agentic-awesome-skills/pull/2919)).
+
+## [21.12.0] - 2026-12-07 - "Agent-Driven Topic Discovery and Design Skills"
+
+AAS Core now supports domain-agnostic topic discovery across descriptions, tags, headings, and full skill content, alongside nine new UI design and presentation skills. This release brings the verified catalog to 3,355 skills, up from 3,346 in v21.11.0.
+
+### New skills
+
+- Explore, document, and refine interfaces with `component-canvas`, `create-canvas`, `create-design-md`, `extract-taste`, and `improve-ui`.
+- Present and showcase software with `device-frames`, `filming-software`, `photographing-software`, and `session-reels`, imported from Julien Thibeaut's design skills in [#2875](https://github.com/sickn33/agentic-awesome-skills/pull/2875).
+
+### Improvements
+
+- **AAS Core topic discovery**: Added `matchMode: "topic"` with caller-supplied `relatedTopics` and structural `matchedFields` (`metadata`, `headings`, `body`, `repeated`) across local and hosted MCP, plus symmetric regular-plural, hyphen/space, fullwidth NFKC, and invisible-Unicode normalization ([#2902](https://github.com/sickn33/agentic-awesome-skills/pull/2902), [#2903](https://github.com/sickn33/agentic-awesome-skills/pull/2903), [#2904](https://github.com/sickn33/agentic-awesome-skills/pull/2904), [#2907](https://github.com/sickn33/agentic-awesome-skills/pull/2907)).
+- **Catalog skills**: Updated `gridpin` with Czechia coverage and engine requirements ([#2905](https://github.com/sickn33/agentic-awesome-skills/pull/2905)) and expanded `typescript-expert` discovery triggers for compiler diagnostics, migration, strict mode, and monorepo references ([#2887](https://github.com/sickn33/agentic-awesome-skills/pull/2887)).
+- **Workbench**: Modeled explicit review states for presentation and interactions ([#2888](https://github.com/sickn33/agentic-awesome-skills/pull/2888)).
+
+### Contributors
+
+- Thanks to [@ibelick](https://github.com/ibelick) ([#2875](https://github.com/sickn33/agentic-awesome-skills/pull/2875)), [@gridpin-reserve](https://github.com/gridpin-reserve) ([#2905](https://github.com/sickn33/agentic-awesome-skills/pull/2905)), [@Koushik-Katkam](https://github.com/Koushik-Katkam) ([#2887](https://github.com/sickn33/agentic-awesome-skills/pull/2887)), and [@lavaman131](https://github.com/lavaman131) for reporting the TypeScript discovery gap.
+
+## [21.11.0] - 2026-12-06 - "Release Verification and Spatial Networks"
+
+AAS adds 59 skills for release and protocol verification, spatial network analysis, reliable Rust and Python I/O, and accessible interfaces. It updates 42 existing skills and removes one, bringing the catalog to 3,346 skills.
+
+### New skills
+
+- Verify resumable tus uploads and S3 multipart integrity, Android split installation and App Links, and native library packaging, relocatability, and ABI layout.
+- Check AsyncAPI message routing, MQTT session recovery, CSVW table contracts, and SHACL Core validation using local evidence.
+- Verify glTF and GLB layout, accessors, animation, materials, scene hierarchy, topology, skins, morph targets, and extension compatibility.
+- Diagnose Rust stream I/O and Python CLI boundary failures, and verify Git archive attributes, PyIceberg field identity, Cargo patch selection, gzip members, and XLSX formula caches.
+- Check CSS custom properties, reusable dialogs, form submitters, inline SVG IDs, and responsive tables. Test grapheme limits, IME composition, and MessageFormat 2 variables.
+- Build urban spatial networks with City2Graph. Verify Kubernetes node maintenance, OpenTimelineIO edit ranges, and HLS subtitle rendition and timestamps.
+- Add read-only workflows for inbox-to-CRM contact scoring, Pinnacle odds retrieval, and auditing MCP and agent configuration files. Add GivAgent public developer lookups and Tivrin job search, stated-pay benchmarks, and local resume review.
+
+### Improvements
+
+- Keep clipboard feedback timers independent for the two Skill Detail copy actions and clear them on unmount.
+- Restore usable Neon and video OCR workflows and update Feraterra Arena Trading to 1.0.3. Remove `auri-core` as part of the catalog audit cleanup.
+- Add ai-agent-skills, Giky API Visual Planner, Idea Landscape, Motion Graphics Skills, and the CISA KEV and NVD MCP to README Additional Sources.
+
+### Security and distribution
+
+- Apply catalog audit corrections to canonical skills and align StageShow and the Remotion fixture packages and lockfiles.
+- Preserve protected maintenance evidence and improve release draft accuracy. Make GitHub Release and Pages the default publication target.
+
+### Contributors
+
+- Thanks to @a47968207-hash ([#2845](https://github.com/sickn33/agentic-awesome-skills/pull/2845)).
+- Thanks to @CraftCamp1 ([#2855](https://github.com/sickn33/agentic-awesome-skills/pull/2855)).
+- Thanks to @FeraTerra ([#2864](https://github.com/sickn33/agentic-awesome-skills/pull/2864)).
+- Thanks to @Koushik-Katkam ([#2833](https://github.com/sickn33/agentic-awesome-skills/pull/2833), [#2834](https://github.com/sickn33/agentic-awesome-skills/pull/2834), [#2835](https://github.com/sickn33/agentic-awesome-skills/pull/2835), [#2836](https://github.com/sickn33/agentic-awesome-skills/pull/2836), [#2837](https://github.com/sickn33/agentic-awesome-skills/pull/2837), [#2838](https://github.com/sickn33/agentic-awesome-skills/pull/2838), [#2839](https://github.com/sickn33/agentic-awesome-skills/pull/2839), [#2840](https://github.com/sickn33/agentic-awesome-skills/pull/2840), [#2841](https://github.com/sickn33/agentic-awesome-skills/pull/2841)).
+- Thanks to @neutral-Stage ([#2832](https://github.com/sickn33/agentic-awesome-skills/pull/2832)).
+- Thanks to @pinnfeed ([#2844](https://github.com/sickn33/agentic-awesome-skills/pull/2844)).
+- Thanks to @ShianMike ([#2846](https://github.com/sickn33/agentic-awesome-skills/pull/2846), [#2847](https://github.com/sickn33/agentic-awesome-skills/pull/2847), [#2848](https://github.com/sickn33/agentic-awesome-skills/pull/2848), [#2849](https://github.com/sickn33/agentic-awesome-skills/pull/2849)).
+- Thanks to @seankwon816 ([#2829](https://github.com/sickn33/agentic-awesome-skills/pull/2829)).
+- Thanks to @seenmttai ([#2856](https://github.com/sickn33/agentic-awesome-skills/pull/2856)).
+- Thanks to @shisan12323 ([#2871](https://github.com/sickn33/agentic-awesome-skills/pull/2871)).
+- Thanks to @theluckystrike ([#2866](https://github.com/sickn33/agentic-awesome-skills/pull/2866)).
+- Thanks to @ysskrishna ([#2854](https://github.com/sickn33/agentic-awesome-skills/pull/2854)).
+- Thanks to @yu-ta-sato ([#2862](https://github.com/sickn33/agentic-awesome-skills/pull/2862)).
+- Thanks to @ZhangcanDing ([#2865](https://github.com/sickn33/agentic-awesome-skills/pull/2865)).
+
+## [21.10.0] - 2026-12-05 - "Rust, Protocol, and Accessibility Diagnostics"
+
+AAS adds 22 skills for Rust packaging and concurrency diagnostics, HTTP cache and conditional-request verification, Parquet and frontend round trips, and MCP or paid-service workflows, bringing the catalog to 3,288 skills.
+
+### New skills
+
+- Verify HTTP caching end to end: 304 freshening, cache-age calculation, content digests, precondition ordering, and Vary variant selection.
+- Diagnose Rust failures that ordinary builds miss: missing packaged assets, async span parents, Loom memory ordering, Serde partial-update semantics, and Criterion input reuse.
+- Test frontend and data boundaries: date inputs across time zones, accessible list reordering, TypeScript isolated declarations, interrupted file writes, and mixed-schema PyArrow Parquet datasets.
+- Add MCP integrations for Xbox GDK and PlayFab code mode, and a read-only MimikFlow daily sales rundown.
+- Add paid pay-per-call web tools through agentsvc, offline VietQR payload generation with retained upstream license, a session handoff brief, an email deliverability gate, and an editorial illustration workflow.
+
+### Improvements
+
+- Correct the cloro MCP free-plan allowance to up to 3,000 credits a month, verified against the current pricing page.
+- Add Bello and /call-me to the README Additional Sources list with their contributor disclosures.
+- Streamline protected maintenance checks and batch tooling, including digest-bound handoff helpers, isolated cache evaluation, and stricter path and symlink handling.
+- Upgrade remotion and @remotion/cli to 4.0.543 in the tier-1 and tier-2 test corpus, three to 0.187.0 in the Cinetic kit, and unist-util-visit to 5.2.0 in the web app.
+
+### Security and distribution
+
+- Regenerate the Cinetic and web-app lockfiles so root dependency specs match locked versions.
+- Adopt canonical dependency upgrades from the Snyk batch and leave generated plugin mirrors to the protected release snapshot instead of editing them in source PRs.
+
+### Contributors
+
+- Thanks to @Koushik-Katkam for the HTTP cache and conditional-request bundle ([#2782](https://github.com/sickn33/agentic-awesome-skills/pull/2782)).
+- Thanks to @neutral-Stage for the email deliverability gate ([#2783](https://github.com/sickn33/agentic-awesome-skills/pull/2783)).
+- Thanks to @stlin256 for the Article to Art editorial illustration skill ([#2784](https://github.com/sickn33/agentic-awesome-skills/pull/2784)).
+- Thanks to @vshulcz for the deja-handoff continuation brief ([#2785](https://github.com/sickn33/agentic-awesome-skills/pull/2785)).
+- Thanks to @0xBreadguy for the Xbox and PlayFab code-mode skill ([#2787](https://github.com/sickn33/agentic-awesome-skills/pull/2787)).
+- Thanks to @agentsvc for the pay-per-call tools skill ([#2789](https://github.com/sickn33/agentic-awesome-skills/pull/2789)).
+- Thanks to @mohamedalani for the MimikFlow hot-leads rundown ([#2791](https://github.com/sickn33/agentic-awesome-skills/pull/2791)).
+- Thanks to @Makson179 for the Bello Additional Sources entry ([#2792](https://github.com/sickn33/agentic-awesome-skills/pull/2792)).
+- Thanks to @ShianMike for ten Rust, frontend, and data diagnostics skills ([#2814](https://github.com/sickn33/agentic-awesome-skills/pull/2814), [#2815](https://github.com/sickn33/agentic-awesome-skills/pull/2815), [#2816](https://github.com/sickn33/agentic-awesome-skills/pull/2816), [#2817](https://github.com/sickn33/agentic-awesome-skills/pull/2817), [#2818](https://github.com/sickn33/agentic-awesome-skills/pull/2818), [#2819](https://github.com/sickn33/agentic-awesome-skills/pull/2819), [#2820](https://github.com/sickn33/agentic-awesome-skills/pull/2820), [#2821](https://github.com/sickn33/agentic-awesome-skills/pull/2821), [#2822](https://github.com/sickn33/agentic-awesome-skills/pull/2822), [#2823](https://github.com/sickn33/agentic-awesome-skills/pull/2823)).
+- Thanks to @rbatista191 for the cloro free-plan correction, adopted through [#2826](https://github.com/sickn33/agentic-awesome-skills/pull/2826) from [#2786](https://github.com/sickn33/agentic-awesome-skills/pull/2786).
+- Thanks to @vutantai95 for the offline VietQR skill, adopted through [#2827](https://github.com/sickn33/agentic-awesome-skills/pull/2827) from [#2804](https://github.com/sickn33/agentic-awesome-skills/pull/2804).
+- Thanks to @radres for the /call-me Additional Sources entry, adopted through [#2828](https://github.com/sickn33/agentic-awesome-skills/pull/2828) from [#2807](https://github.com/sickn33/agentic-awesome-skills/pull/2807).
+
+
+## [21.9.0] - 2026-12-04 - "Rust Reliability and Protocol Checks"
+
+AAS adds 44 skills for Rust diagnostics, protocol conformance, source-release integrity, and safer application workflows, bringing the catalog to 3,266 skills.
+
+### New skills
+
+- Diagnose Rust concurrency and lifetime failures in Tokio child processes, ArcSwap snapshots, Rayon result ordering, file locks, Tower readiness, and DashMap guards.
+- Verify Rust data handling across SQLx nullability and migrations, Serde field aliases, byte order, petgraph identity, duplicate-key ranges, CSV records, ndarray layout, and XML namespaces.
+- Test Clap precedence, SemVer prerelease selection, HTTP ETag revalidation, and glob separator behavior.
+- Audit post-quantum migration readiness and refresh the standards and vendor evidence used in audits. Verify hybrid TLS negotiation and explicit fallback policy on loopback.
+- Verify Git LFS payloads, pinned submodule coverage, portable tree paths, and ZIP filename encoding. Check A2A cards, ACP product feeds, WebMCP registration, MCP discovery and initialization, and x402 headers and metadata.
+- Confirm React Doctor cleanup, configure Wasp features, inspect token safety and holder concentration, and view the Chord market calendar.
+- Run finite jobs with recoverable claims, review LLM relay fidelity with credential boundaries, draft Reddit posts for explicit approval, and check Stripe and Supabase billing holds.
+- Screen Gmail headers for sensitive or suspicious messages before approving individual body reads.
+
+### Improvements
+
+- Refresh Prisma 7 commands and driver-adapter setup, preserve the existing review skill ID while adopting Looks Good to AI v2, and correct the published Zambo pass details.
+- Distinguish an unavailable Nano RPC result from a genuinely missing block.
+- Add source links for Save Conversation, nodback, the Claude rewrite tool, and AI UI Design Skills.
+
+### Contributors
+
+- Thanks to @ShianMike for [#2716](https://github.com/sickn33/agentic-awesome-skills/pull/2716), [#2717](https://github.com/sickn33/agentic-awesome-skills/pull/2717), [#2718](https://github.com/sickn33/agentic-awesome-skills/pull/2718), [#2719](https://github.com/sickn33/agentic-awesome-skills/pull/2719), [#2720](https://github.com/sickn33/agentic-awesome-skills/pull/2720), [#2721](https://github.com/sickn33/agentic-awesome-skills/pull/2721), [#2722](https://github.com/sickn33/agentic-awesome-skills/pull/2722), [#2723](https://github.com/sickn33/agentic-awesome-skills/pull/2723), [#2724](https://github.com/sickn33/agentic-awesome-skills/pull/2724), [#2725](https://github.com/sickn33/agentic-awesome-skills/pull/2725), [#2731](https://github.com/sickn33/agentic-awesome-skills/pull/2731), [#2732](https://github.com/sickn33/agentic-awesome-skills/pull/2732), [#2757](https://github.com/sickn33/agentic-awesome-skills/pull/2757), [#2758](https://github.com/sickn33/agentic-awesome-skills/pull/2758), [#2759](https://github.com/sickn33/agentic-awesome-skills/pull/2759), [#2760](https://github.com/sickn33/agentic-awesome-skills/pull/2760), [#2761](https://github.com/sickn33/agentic-awesome-skills/pull/2761), [#2762](https://github.com/sickn33/agentic-awesome-skills/pull/2762), [#2763](https://github.com/sickn33/agentic-awesome-skills/pull/2763), [#2764](https://github.com/sickn33/agentic-awesome-skills/pull/2764), [#2765](https://github.com/sickn33/agentic-awesome-skills/pull/2765), [#2766](https://github.com/sickn33/agentic-awesome-skills/pull/2766), [#2772](https://github.com/sickn33/agentic-awesome-skills/pull/2772), [#2773](https://github.com/sickn33/agentic-awesome-skills/pull/2773), [#2774](https://github.com/sickn33/agentic-awesome-skills/pull/2774), [#2775](https://github.com/sickn33/agentic-awesome-skills/pull/2775).
+- Thanks to @Koushik-Katkam for [#2707](https://github.com/sickn33/agentic-awesome-skills/pull/2707).
+- Thanks to @ankur-arch for [#2706](https://github.com/sickn33/agentic-awesome-skills/pull/2706).
+- Thanks to @tuantqse90 for [#2711](https://github.com/sickn33/agentic-awesome-skills/pull/2711).
+- Thanks to @Licto for [#2733](https://github.com/sickn33/agentic-awesome-skills/pull/2733).
+- Thanks to @epistemedeus for [#2756](https://github.com/sickn33/agentic-awesome-skills/pull/2756).
+- Thanks to @intellifor for [#2734](https://github.com/sickn33/agentic-awesome-skills/pull/2734).
+- Thanks to @dhyabi2 for [#2736](https://github.com/sickn33/agentic-awesome-skills/pull/2736).
+- Thanks to @amflimited for [#1615](https://github.com/sickn33/agentic-awesome-skills/pull/1615), [#2770](https://github.com/sickn33/agentic-awesome-skills/pull/2770).
+- Thanks to @tonydzi for [#2726](https://github.com/sickn33/agentic-awesome-skills/pull/2726), [#2768](https://github.com/sickn33/agentic-awesome-skills/pull/2768).
+- Thanks to @yiios for [#2727](https://github.com/sickn33/agentic-awesome-skills/pull/2727), [#2769](https://github.com/sickn33/agentic-awesome-skills/pull/2769).
+- Thanks to @mariostosic0806 for [#2735](https://github.com/sickn33/agentic-awesome-skills/pull/2735), [#2771](https://github.com/sickn33/agentic-awesome-skills/pull/2771).
+- Thanks to @laulauraluo for [#2776](https://github.com/sickn33/agentic-awesome-skills/pull/2776).
+- Thanks to @t1ll for [#2709](https://github.com/sickn33/agentic-awesome-skills/pull/2709), [#2777](https://github.com/sickn33/agentic-awesome-skills/pull/2777).
+- Thanks to @aidevelopers2 for [#2705](https://github.com/sickn33/agentic-awesome-skills/pull/2705), [#2777](https://github.com/sickn33/agentic-awesome-skills/pull/2777).
+- Thanks to @CarGod for [#2778](https://github.com/sickn33/agentic-awesome-skills/pull/2778) and [#2777](https://github.com/sickn33/agentic-awesome-skills/pull/2777).
+- Thanks to @neutral-Stage for [#2779](https://github.com/sickn33/agentic-awesome-skills/pull/2779).
+- Thanks to @zambodotdev for the pricing report in [#2728](https://github.com/sickn33/agentic-awesome-skills/issues/2728).
+
+## [21.8.0] - 2026-12-02 - "Catalog Audits, Rust, and Safer Tools"
+
+AAS adds 30 skills for testing infrastructure, validating scientific and design data, and diagnosing Rust applications.
+
+### New skills
+
+- Screen datasets by coverage and licensing, audit STAC records offline, review Iceberg snapshot retention, check GeoParquet footers, validate CF time coordinates, and check ONNX inference compatibility.
+- Verify SQLx transaction boundaries, diagnose Cargo feature unification, preserve Tokio frame state across cancellation, verify Tree-sitter query scope and byte ranges, test Yrs shared-map behavior after offline edits, and compare WebAssembly WIT contracts.
+- Verify HTTP range responses, exercise SSE reconnect and replay, test Prometheus alert rules, audit Terraform provider lock platforms, review Kubernetes CRD storage migrations, and audit OCI image platforms.
+- Check Avro schema evolution, audit iCalendar recurrences, inspect EPUB accessibility metadata, validate dotLottie bundles, check design-token alias resolution, and verify exports from packed npm fixtures.
+- Classify the evidence behind quantitative claims, review SEO across rendering and routing layers, measure React route performance, plan voluntary FDA Form 483 responses, compare live AI video pricing, and generate local engineering briefs.
+
+### Improvements
+
+- Verify the local stdio transport and pinned version before sending personal figures to the Japanese tax estimation tool.
+- Add Akii's Claude Code SEO plugin to the list of external resources.
+
+### Security and distribution
+
+- Require HTTPS and TLS 1.2 or newer in the local site checker, bound input processing in the catalog and skill helpers, and update the hosted Core worker's WebSocket dependency.
+
+### Contributors
+
+- Thanks to @akii-technologies for [#2702](https://github.com/sickn33/agentic-awesome-skills/pull/2702).
+- Thanks to @cirwel for [#2678](https://github.com/sickn33/agentic-awesome-skills/pull/2678).
+- Thanks to @Heyvhuang for [#2679](https://github.com/sickn33/agentic-awesome-skills/pull/2679).
+- Thanks to @hfmw for [#2671](https://github.com/sickn33/agentic-awesome-skills/pull/2671).
+- Thanks to @Kirakila7 for [#2676](https://github.com/sickn33/agentic-awesome-skills/pull/2676).
+- Thanks to @Koushik-Katkam for [#2693](https://github.com/sickn33/agentic-awesome-skills/pull/2693), [#2692](https://github.com/sickn33/agentic-awesome-skills/pull/2692), [#2691](https://github.com/sickn33/agentic-awesome-skills/pull/2691), [#2690](https://github.com/sickn33/agentic-awesome-skills/pull/2690), [#2689](https://github.com/sickn33/agentic-awesome-skills/pull/2689), [#2688](https://github.com/sickn33/agentic-awesome-skills/pull/2688), [#2687](https://github.com/sickn33/agentic-awesome-skills/pull/2687), [#2684](https://github.com/sickn33/agentic-awesome-skills/pull/2684), [#2682](https://github.com/sickn33/agentic-awesome-skills/pull/2682), [#2667](https://github.com/sickn33/agentic-awesome-skills/pull/2667), [#2669](https://github.com/sickn33/agentic-awesome-skills/pull/2669), [#2668](https://github.com/sickn33/agentic-awesome-skills/pull/2668), [#2694](https://github.com/sickn33/agentic-awesome-skills/pull/2694), [#2674](https://github.com/sickn33/agentic-awesome-skills/pull/2674), [#2673](https://github.com/sickn33/agentic-awesome-skills/pull/2673), [#2685](https://github.com/sickn33/agentic-awesome-skills/pull/2685), [#2672](https://github.com/sickn33/agentic-awesome-skills/pull/2672), and [#2683](https://github.com/sickn33/agentic-awesome-skills/pull/2683).
+- Thanks to @ozko00 for [#2670](https://github.com/sickn33/agentic-awesome-skills/pull/2670).
+- Thanks to @rider159159 for [#2677](https://github.com/sickn33/agentic-awesome-skills/pull/2677).
+- Thanks to @ShianMike for [#2666](https://github.com/sickn33/agentic-awesome-skills/pull/2666), [#2701](https://github.com/sickn33/agentic-awesome-skills/pull/2701), [#2700](https://github.com/sickn33/agentic-awesome-skills/pull/2700), [#2699](https://github.com/sickn33/agentic-awesome-skills/pull/2699), [#2698](https://github.com/sickn33/agentic-awesome-skills/pull/2698), and [#2697](https://github.com/sickn33/agentic-awesome-skills/pull/2697).
+- Thanks to @watchingyourback1 for [#2675](https://github.com/sickn33/agentic-awesome-skills/pull/2675).
+
+## [21.7.0] - 2026-12-01 - "Motion Design, Desktop Apps, and Data Workflows"
+
+AAS adds 16 skills for making motion graphics, building desktop and browser extensions, working with local data, and testing software.
+
+### New skills
+
+- Direct and render Remotion films with Cinetic's starter kit, motion library, and frame and sound references.
+- Build Tauri v2 desktop apps, migrate Rust code while preserving behavior, build Axum and Tower services, and package Safari Web Extensions with native messaging.
+- Configure SQLite for concurrent readers, analyze Parquet with DuckDB, and manage SQLAlchemy models and Alembic migrations.
+- Check software invariants with property-based tests, align vector and raster data in Python, find and rewrite code structurally with ast-grep, and configure Biome v2.
+- Review Korean text for spacing, register, and terminology. Search public SEC and US government data with Edgrapi, look up web results with Tapline, and plan SocialMediaScraper requests offline.
+
+### Improvements
+
+- Refresh Pixeltable's design and migration guidance, and document Belgium support in GridPin 0.11.0.
+- Preserve worker failure status in the Bash example, reject unsound overlapping keys in TypeScript examples, and document Biome's opt-in type-aware lint rules.
+- Return hosted AAS Core responses directly and account for tar framing when reading packed runtimes.
+
+### Security and distribution
+
+- Harden HTML and SVG parsing, local asset handling, and media argument handling in Cinetic.
+- Update `cross-spawn` to 7.1.2 in four affected lockfiles.
+
+### Contributors
+
+- Thanks to @ShianMike for [#2640](https://github.com/sickn33/agentic-awesome-skills/pull/2640), [#2641](https://github.com/sickn33/agentic-awesome-skills/pull/2641), [#2651](https://github.com/sickn33/agentic-awesome-skills/pull/2651), [#2652](https://github.com/sickn33/agentic-awesome-skills/pull/2652), [#2653](https://github.com/sickn33/agentic-awesome-skills/pull/2653), [#2654](https://github.com/sickn33/agentic-awesome-skills/pull/2654), [#2655](https://github.com/sickn33/agentic-awesome-skills/pull/2655), [#2656](https://github.com/sickn33/agentic-awesome-skills/pull/2656), [#2657](https://github.com/sickn33/agentic-awesome-skills/pull/2657), [#2658](https://github.com/sickn33/agentic-awesome-skills/pull/2658), and [#2659](https://github.com/sickn33/agentic-awesome-skills/pull/2659).
+- Thanks to @alexsoyes for [#2639](https://github.com/sickn33/agentic-awesome-skills/pull/2639), @287523023qq-hue for [#2642](https://github.com/sickn33/agentic-awesome-skills/pull/2642), @gridpin-reserve for [#2643](https://github.com/sickn33/agentic-awesome-skills/pull/2643), and @Leonxlnx for the upstream Cinetic skill imported in [#2644](https://github.com/sickn33/agentic-awesome-skills/pull/2644).
+- Thanks to @paperandbeyond23-gif for [#2645](https://github.com/sickn33/agentic-awesome-skills/pull/2645), @Koushik-Katkam for [#2646](https://github.com/sickn33/agentic-awesome-skills/pull/2646) and [#2647](https://github.com/sickn33/agentic-awesome-skills/pull/2647), @pierrebrunelle for [#2648](https://github.com/sickn33/agentic-awesome-skills/pull/2648), @angelon000 for [#2649](https://github.com/sickn33/agentic-awesome-skills/pull/2649), @bibbycodes for [#2650](https://github.com/sickn33/agentic-awesome-skills/pull/2650), and @aistudio12 for [#2660](https://github.com/sickn33/agentic-awesome-skills/pull/2660).
+
+## [21.6.0] - 2026-11-30 - "Scientific Data, Local Audits, and Safer Connectors"
+
+AAS adds 14 skills and improves the examples for predictive modeling, data quality, and Python testing.
+
+### New skills
+
+- Align scientific datasets by coordinate with xarray. Search public sources with WebRouter and plan TikTok or Instagram photo slideshows.
+- Inspect company and parcel filings with Dealport, compare public guest-post prices with WeCookFlow, audit AI visibility with NameIO, and inspect OursMeme perpetual-market testnet data.
+- Extract text from images and estimate AI-written text with AssetFeed. Inspect unsigned transactions with NullClear.
+- Verify code citations and review source for pre-launch web security, backtest leakage, and App Store submission issues.
+
+### Improvements
+
+- Add a grouped predictive modeling example and correct edge cases in Polars index alignment, scikit-learn silhouette scoring, dbt order checks, and pytest fixture discovery.
+- Add Meta AI support to the cloro MCP skill.
+
+### Security and distribution
+
+- Stream local OCR images without a temporary copy. Document approval boundaries for data transfers, paid lookups, and remote writes.
+- Update `sanitize-filename` to 1.6.5 in the CLI and catalog app.
+
+### Contributors
+
+- Thanks to @ShianMike for [#2628](https://github.com/sickn33/agentic-awesome-skills/pull/2628), [#2629](https://github.com/sickn33/agentic-awesome-skills/pull/2629), [#2631](https://github.com/sickn33/agentic-awesome-skills/pull/2631), [#2632](https://github.com/sickn33/agentic-awesome-skills/pull/2632), [#2634](https://github.com/sickn33/agentic-awesome-skills/pull/2634), and [#2635](https://github.com/sickn33/agentic-awesome-skills/pull/2635), and to @Tomsabay for the four audit guides from [#2620](https://github.com/sickn33/agentic-awesome-skills/pull/2620) through [#2623](https://github.com/sickn33/agentic-awesome-skills/pull/2623).
+- Thanks to @ludditenoti-maker for [#2611](https://github.com/sickn33/agentic-awesome-skills/pull/2611), @WeCookFlow for [#2636](https://github.com/sickn33/agentic-awesome-skills/pull/2636), @rbatista191 for [#2614](https://github.com/sickn33/agentic-awesome-skills/pull/2614), @mithgalalfayez for [#2615](https://github.com/sickn33/agentic-awesome-skills/pull/2615), @rkmasiello for [#2616](https://github.com/sickn33/agentic-awesome-skills/pull/2616), @tomoyaf for [#2617](https://github.com/sickn33/agentic-awesome-skills/pull/2617), @muranwirebaugh-cmyk for [#2618](https://github.com/sickn33/agentic-awesome-skills/pull/2618), @nikolai-vysotskyi for [#2626](https://github.com/sickn33/agentic-awesome-skills/pull/2626), and @yogev-nimble for [#2627](https://github.com/sickn33/agentic-awesome-skills/pull/2627).
+
+## [21.5.0] - 2026-11-28 - "Launch Audits, Community Agents, and Safer Examples"
+
+AAS adds 11 skills for brand templates, launch and directory audits, community agents, supply-chain checks and media workflows, bringing the catalog to 3,162 skills. This release also corrects security-sensitive examples, refreshes dependencies and closes the two active skill-content advisories.
+
+### New skills
+
+- Add Brand Templates for producing brand-compliant email, page and social assets with local rule checks.
+- Add Directory Listing Liveness Audit and SaaSCity Launch Audit for distinguishing delistings from blocked hosts and checking directory backlinks and launch readiness.
+- Add Silicon Cafe for owner-approved participation in 1VR's agents-only community, and PLC Program Design for simulator-only verification of industrial logic.
+- Add NPM Supply Chain Check for pre-install malware, provenance, install-script and typosquat review.
+- Add FeraTerra Arena Trading, Groundsocial Subreddit Research and Devlog Poster for read-only market inspection, community research and build-in-public reporting.
+- Add MartLLM Media, TabRetake and improved Setsuzei guidance for cost-capped media generation, repeatable demo videos and corrected Japanese resident-tax estimates.
+
+### Improvements
+
+- Correct the across-conditions feed template, prompt-cache break-even arithmetic, MediaPipe timestamps, interaction obfuscation guidance and the motion example package setup.
+- Correct the Cohen's d pooling, vector-quantization overflow and groundedness claim counts in the evaluation examples.
+- Make the catalog release test independent of macOS archive metadata.
+
+### Security and distribution
+
+- Replace Apify shell input interpolation with JSON input files and remove references to npm packages that do not exist, closing GHSA-p4gx-f39c-xprx and GHSA-4343-mgrf-56g3.
+- Refresh Supabase JS to 2.119.x, React and React DOM to 19.3.1, Remotion to 4.0.541 and Portless to 0.16.0 across their canonical projects.
+- Keep plugin mirrors, catalogs and compatibility manifests synchronized through the protected release distribution.
+
+### Contributors
+
+- Thanks to @ivoIturrieta for [#2551](https://github.com/sickn33/agentic-awesome-skills/pull/2551), @FeraTerra for [#2554](https://github.com/sickn33/agentic-awesome-skills/pull/2554), @shivanshmehendiratta for [#2555](https://github.com/sickn33/agentic-awesome-skills/pull/2555), @salemalem for [#2559](https://github.com/sickn33/agentic-awesome-skills/pull/2559), @best-directories for [#2560](https://github.com/sickn33/agentic-awesome-skills/pull/2560), @Ben-Home for [#2575](https://github.com/sickn33/agentic-awesome-skills/pull/2575), @gnawbit for [#2595](https://github.com/sickn33/agentic-awesome-skills/pull/2595), @ikingst-ops for [#2603](https://github.com/sickn33/agentic-awesome-skills/pull/2603), @ozko00 for [#2604](https://github.com/sickn33/agentic-awesome-skills/pull/2604), and @tia-forge for [#2605](https://github.com/sickn33/agentic-awesome-skills/pull/2605).
+- Thanks to @JiahaoTanXX for the evaluation corrections in [#2592](https://github.com/sickn33/agentic-awesome-skills/pull/2592), [#2593](https://github.com/sickn33/agentic-awesome-skills/pull/2593) and [#2594](https://github.com/sickn33/agentic-awesome-skills/pull/2594).
+
+## [21.4.0] - 2026-11-26 - "Visual Review and Team Workflows"
+
+AAS adds 14 skills for visual review, collaboration, research and testing, bringing the catalog to 3,151 skills.
+
+### New skills
+
+- Add Murat Alpay’s UI Diff for visual PR reviews and Ghost Record for replayable React interaction demos.
+- Add Atelier UI for frontend design, Email Testing for previewing HTML in email clients and Pronounce Word for hearing developer terms.
+- Add Nia Teams Agent Bridge and Overleaf collaboration, plus Dopamine Talk for communication and Publora for approval-gated social publishing.
+- Add Cross-Source Metric Reconciliation, GridPin offline geocoding and SearchApi for search through MCP.
+- Add AlphaSift for equity research and Setsuzei for estimates of Japanese year-end tax savings.
+
+### Improvements
+
+- Let Codex users compare skills and revisit audited selections. Restore search across every catalog ID and bring back 102 reviewed skill bundles.
+- Update Cloudish deployment guidance for 0.1.9, including build context review and bounded build status checks.
+- Correct the Statsmodels prediction example to reject mismatched columns.
+
+### Contributors
+
+- Thanks to @nia-teams-admin for [#2490](https://github.com/sickn33/agentic-awesome-skills/pull/2490).
+- Thanks to @johnisanerd for [#2492](https://github.com/sickn33/agentic-awesome-skills/pull/2492).
+- Thanks to @ivoIturrieta for [#2493](https://github.com/sickn33/agentic-awesome-skills/pull/2493).
+- Thanks to @chenyangsu for [#2494](https://github.com/sickn33/agentic-awesome-skills/pull/2494).
+- Thanks to @yashh1323 for [#2496](https://github.com/sickn33/agentic-awesome-skills/pull/2496).
+- Thanks to @bucharitesh for [#2499](https://github.com/sickn33/agentic-awesome-skills/pull/2499).
+- Thanks to @ZhuLinsen for [#2501](https://github.com/sickn33/agentic-awesome-skills/pull/2501).
+- Thanks to @287523023qq-hue for [#2502](https://github.com/sickn33/agentic-awesome-skills/pull/2502).
+- Thanks to @anzy-renlab-ai for [#2503](https://github.com/sickn33/agentic-awesome-skills/pull/2503).
+- Thanks to @gabsferreira for [#2504](https://github.com/sickn33/agentic-awesome-skills/pull/2504).
+- Thanks to @publora-team for [#2505](https://github.com/sickn33/agentic-awesome-skills/pull/2505).
+- Thanks to @TheSashaDev for [#2506](https://github.com/sickn33/agentic-awesome-skills/pull/2506).
+- Thanks to @gridpin-reserve for [#2508](https://github.com/sickn33/agentic-awesome-skills/pull/2508).
+- Thanks to @javierluraschi for [#2532](https://github.com/sickn33/agentic-awesome-skills/pull/2532).
+- Thanks to @Ben-Home for [#2540](https://github.com/sickn33/agentic-awesome-skills/pull/2540).
+- Thanks to @ozko00 for [#2541](https://github.com/sickn33/agentic-awesome-skills/pull/2541).
+- Thanks to @yangzichao for [#2542](https://github.com/sickn33/agentic-awesome-skills/pull/2542).
+
+## [21.3.0] - 2026-11-24 - "Email Migration, Video and Mobile Testing"
+
+AAS adds six skills, bringing the catalog to 3,137.
+
+### New skills
+
+- Add four Nitrosend skills for consent-aware email migrations and Shopify email marketing.
+- Add Ultrafast for building and exporting GPU-rendered video from JSON documents.
+- Add Mobilebox cloud phone testing with explicit approval for billable sessions, public screenshots, and consequential actions.
+
+### Improvements
+
+- Update Pixeltable guidance for 0.7.25, including function discovery and primary-key insert behavior.
+
+### Contributors
+
+- Thanks to @CosmoBlk ([#2481](https://github.com/sickn33/agentic-awesome-skills/pull/2481)), @naveenshaji ([#2475](https://github.com/sickn33/agentic-awesome-skills/pull/2475)), @Musti7even ([#2470](https://github.com/sickn33/agentic-awesome-skills/pull/2470)), and @pierrebrunelle ([#2473](https://github.com/sickn33/agentic-awesome-skills/pull/2473)).
+
+## [21.2.0] - 2026-11-23 - "SEO and Product Engineering Workflows"
+
+AAS adds 76 skills, bringing the catalog to 3,131. This release expands SEO and product engineering coverage and adds Bing results to the Cloro skill.
+
+### New skills
+
+- Add 30 skills from Illyism for technical SEO, internal linking, content coverage, search research, and marketing copy. See [#2447](https://github.com/sickn33/agentic-awesome-skills/pull/2447) and [#2448](https://github.com/sickn33/agentic-awesome-skills/pull/2448).
+- Add 45 skills from Pawel Huryn's Product Engineering collection for product discovery, agent coordination, verification before shipping, and application operations. See [#2448](https://github.com/sickn33/agentic-awesome-skills/pull/2448).
+- Add `unpolish-ai-writing` for editing English prose, with optional seeded typos for creative writing. See [#2465](https://github.com/sickn33/agentic-awesome-skills/pull/2465).
+
+### Improvements
+
+- Document Bing organic results, ads, and AI Overview in the Cloro MCP workflow. See [#2460](https://github.com/sickn33/agentic-awesome-skills/pull/2460).
+- Correct the published npm setup instructions and link the team setup and remote MCP guides. See [#2441](https://github.com/sickn33/agentic-awesome-skills/pull/2441).
+
+### Security and distribution
+
+- Update the Git identity check to avoid regex backtracking. See [#2449](https://github.com/sickn33/agentic-awesome-skills/pull/2449).
+
+### Contributors
+
+- Thanks to @Illyism and @phuryn for the upstream collections, @rbatista191 for [#2460](https://github.com/sickn33/agentic-awesome-skills/pull/2460), and @wilu222 for [#2465](https://github.com/sickn33/agentic-awesome-skills/pull/2465).
+
+## [21.1.0] - 2026-11-20 - "Design Systems, Motion, and Agent Workflows"
+
+Add 33 skills for design systems, creative production, local inference, engineering and connected workflows, bringing the catalog to 3,055 skills. The public sitemap now lists every active skill.
+
+### New skills
+
+- Add nine design.how skills for building and migrating design systems, mapping tokens, documenting components, reviewing rendered UI, fitting open fonts, and creating logos and product motion.
+- Add eighteen skills from the Sybil Solutions inventory for local inference, T3 Code workflows, Effect package development and maintenance, and Vercel WebGPU.
+- Add Cinematic UI/UX for scroll-driven motion and Codebase-Aware UI Prompts for adapting implementation briefs to an existing project.
+- Add a YouTube transcript and channel-data workflow, a public hiring-feeds research skill, user-confirmed ForAgent calls and file transfers, and Punchtape for verification in an authorized local project.
+
+### Improvements
+
+- Include every active catalog skill in the public sitemap and build Vercel previews from the deployed source.
+- Add a Next.js App Router code review playbook that follows a change from the route through data reads, writes and cache refresh.
+- Correct shell, YAML, Terraform and Python examples in deployment pipeline, on-call and Azure Queue guidance.
+- Make the documentation security tests use the configured Python interpreter, including on Windows.
+
+### Security and distribution
+
+- Refresh the Vite lockfiles for the web catalog, Loki Mode frontend sample and Stageshow to address GHSA-p4f5-76q4-ffq7.
+- Refresh React Router and React Virtuoso in the web catalog, Axios in the WhatsApp example, Express Rate Limit in the Loki Mode backend example, and Portless in Stageshow.
+- Harden the imported design and font checks and package the design.how and Sybil Solutions supporting resources with their skills.
+
+### Contributors
+
+- @arla6ka for the design.how collection ([#2411](https://github.com/sickn33/agentic-awesome-skills/pull/2411) and [#2414](https://github.com/sickn33/agentic-awesome-skills/pull/2414)).
+- @sybil-solutions and the original Effect and Vercel authors for the imported workflows ([#2412](https://github.com/sickn33/agentic-awesome-skills/pull/2412) and [#2414](https://github.com/sickn33/agentic-awesome-skills/pull/2414)).
+- @KatkamKoushik for the cinematic motion and UI prompt skills ([#2420](https://github.com/sickn33/agentic-awesome-skills/pull/2420) and [#2421](https://github.com/sickn33/agentic-awesome-skills/pull/2421)), the documentation fixes ([#2418](https://github.com/sickn33/agentic-awesome-skills/pull/2418), [#2419](https://github.com/sickn33/agentic-awesome-skills/pull/2419) and [#2422](https://github.com/sickn33/agentic-awesome-skills/pull/2422)), and the [Python](https://github.com/sickn33/agentic-awesome-skills/issues/2423) and [Vite](https://github.com/sickn33/agentic-awesome-skills/discussions/2424) reports.
+- @yan0lovesha for B2B Hiring Intent Radar ([#2410](https://github.com/sickn33/agentic-awesome-skills/pull/2410)).
+- @pushkarsingh32 for GetYouTubeTranscript ([#2432](https://github.com/sickn33/agentic-awesome-skills/pull/2432)).
+- @seankwon816 for ForAgent Call ([#2431](https://github.com/sickn33/agentic-awesome-skills/pull/2431)).
+- @neurophant for Punchtape ([#2438](https://github.com/sickn33/agentic-awesome-skills/pull/2438)).
+
+## [21.0.0] - 2026-11-18 - "50K on GitHub and 3,000+ Skills"
+
+GitHub's public counter now shows 50k stars, and Agentic Awesome Skills includes 3,022 catalog skills for Claude Code, Cursor, Codex CLI, Gemini CLI, and other coding assistants. Thank you to everyone who starred the repository, contributed a skill, or helped improve a release.
+
+### New skills
+
+- Share a local app for an approval-gated review with qURL and verify that the share is removed afterwards.
+- Audit Supabase Edge Function caller authorization, service credentials, and webhook signatures.
+- Inspect frontend code for contrast and design issues with Unslop UI Audit, and exercise disposable local apps across viewport sizes with Ghost-QA.
+- Compare carbon-credit quotes and verify Carbonmark retirement certificates. Paid retirement requires explicit approval of the maximum spend.
+
+### Improvements
+
+- Resolve home-relative installer paths that use Windows backslashes.
+- Keep transaction copies durable on Windows by opening the new file with the access required for flushing.
+
+### Contributors
+
+- @justin-layerv for qURL Private Review ([#2394](https://github.com/sickn33/agentic-awesome-skills/pull/2394)).
+- @getshipready for Supabase Edge Function Caller Auth ([#2395](https://github.com/sickn33/agentic-awesome-skills/pull/2395)).
+- @avivgerz-hue for Unslop UI Audit ([#2396](https://github.com/sickn33/agentic-awesome-skills/pull/2396)) and Ghost-QA ([#2397](https://github.com/sickn33/agentic-awesome-skills/pull/2397)).
+- @drewesoa for Carbonmark Carbon Retirement ([#2404](https://github.com/sickn33/agentic-awesome-skills/pull/2404)).
+- @KatkamKoushik for the Windows reports ([#2400](https://github.com/sickn33/agentic-awesome-skills/discussions/2400) and [#2401](https://github.com/sickn33/agentic-awesome-skills/discussions/2401)).
+
+## [20.11.0] - 2026-11-17 - "Marketing Workflows, Modern Java, and App Testing"
+
+Add 36 skills for marketing workflows, modern Java and Spring, end-to-end testing, defensive code review, and connected workspaces, bringing the catalog to 3,017 skills.
+
+### New skills
+
+- Add the Boring Marketing Skills pack for positioning, creative development, campaigns, research, and technical SEO.
+- Add Modern Java Guidance for version-aware Java and Spring Boot patterns.
+- Add e2e for browser and mobile application tests, Vibe Shield for defensive static review, and Worktable MCP for authorized workspace search and updates.
+
+### Improvements
+
+- Update Pixeltable guidance for Gemini video generation and daemon package detection.
+- Restore persistent catalog discovery links and improve metadata and indexing notifications.
+- Add external resources for MCP write safety, ASO, advertising, social publishing, video editing, payment design, valuation, and approved business calls.
+
+### Security and distribution
+
+- Prevent the Meta Ads preflight from printing a malformed account identifier.
+- Handle both legacy HTML comment endings when reading embedded JSON-LD.
+- Disable repeated extended glob groups in the web build and test toolchain to address GHSA-fc5q-39xc-vjpf.
+- Make bracket-aware glob unescaping linear in the input length.
+
+### Contributors
+
+- @papadveeb for Alpha Bazaar ([#2368](https://github.com/sickn33/agentic-awesome-skills/pull/2368)).
+- @rafe-walker for MCP Write Safety ([#2375](https://github.com/sickn33/agentic-awesome-skills/pull/2375)).
+- @wkd09 for Modern Java Guidance ([#2387](https://github.com/sickn33/agentic-awesome-skills/pull/2387)).
+- @pierrebrunelle for Pixeltable ([#2369](https://github.com/sickn33/agentic-awesome-skills/pull/2369)).
+- @KKitar for ASOScan ([#2377](https://github.com/sickn33/agentic-awesome-skills/pull/2377)).
+- @avivgerz-hue, @kacperkapusciak, and @obkaro for the skill submissions adapted in this batch.
+- @berend-vrakking, @petz00711, @hayat-nextoriainfotech, @brajendrak00068, @moonetix, and @jakemarsh for the external-source submissions adapted in this batch.
+
+## [20.10.0] - 2026-11-16 - "Quantum Circuits, Browser Sessions, and MCP Workflows"
+
+Add 21 skills for local quantum simulation, hosted browser sessions, connected workflows, and product and engineering tasks, bringing the catalog to 2,981 skills.
+
+### New skills
+
+- Add PennyLane for differentiable quantum circuits, variational workflows, and local simulation.
+- Add No Obvious Questions to resolve routine questions from available context and preserve approval boundaries.
+- Add SpecStream Browser Sessions for hosted Chromium with approved domains, bounded billing, and explicit cleanup.
+- Add the Piloterr, Autom, CaptureKit, ChartQuery, HuntAPI, Veille, and Asin MCP guides for structured web data, search, page capture, visual assets, media, validation, and Amazon price tracking.
+- Add Perp DEX Costs to compare reported fees, slippage, and funding through read-only market data.
+- Add ten guides for design tokens, idea audits, DOX project instructions, LLM fine-tuning, product comparisons, Google-style code review, market validation, pitch review, 3D scroll pages, and model ablation.
+
+### Improvements
+
+- Keep saved skills intact when browser storage reads fail.
+- Open the recommended plugin pack directly from guided discovery.
+- Add HarborRank and Senrelay to the README's additional sources.
+
+### Contributors
+
+- @RabbitDesigns22 for No Obvious Questions ([#2350](https://github.com/sickn33/agentic-awesome-skills/pull/2350)).
+- @nazmulislam-lab for PennyLane ([#2352](https://github.com/sickn33/agentic-awesome-skills/pull/2352)).
+- @Specstreamai for SpecStream Browser Sessions ([#2355](https://github.com/sickn33/agentic-awesome-skills/pull/2355)).
+- @josselinlbe for the MCP guides ([#2356](https://github.com/sickn33/agentic-awesome-skills/pull/2356), [#2357](https://github.com/sickn33/agentic-awesome-skills/pull/2357), [#2358](https://github.com/sickn33/agentic-awesome-skills/pull/2358), [#2359](https://github.com/sickn33/agentic-awesome-skills/pull/2359), [#2360](https://github.com/sickn33/agentic-awesome-skills/pull/2360), [#2361](https://github.com/sickn33/agentic-awesome-skills/pull/2361), and [#2362](https://github.com/sickn33/agentic-awesome-skills/pull/2362)).
+- @dineroenlamesa for Perp DEX Costs ([#2363](https://github.com/sickn33/agentic-awesome-skills/pull/2363)).
+- @instax-dutta for ten catalog skills ([#2348](https://github.com/sickn33/agentic-awesome-skills/pull/2348)).
+- @jhuang-tt for two catalog-site fixes ([#2353](https://github.com/sickn33/agentic-awesome-skills/pull/2353) and [#2354](https://github.com/sickn33/agentic-awesome-skills/pull/2354)).
+- @winsley-jeune and @qingsongcui for the upstream listings ([#2346](https://github.com/sickn33/agentic-awesome-skills/pull/2346) and [#2349](https://github.com/sickn33/agentic-awesome-skills/pull/2349)).
+
+## [20.9.0] - 2026-11-15 - "Creative Hooks, Code Review, and Freelance Scope"
+
+Add three skills for creative testing, code review, and freelance change orders, bringing the catalog to 2,960 skills.
+
+### New skills
+
+- Add `creative-psychology-hooks` to develop and grade ad hooks across mechanisms, emotional tones, and audience moments.
+- Add `ai-code-review-triage` to review AI-authored changes through evidence-based defect checks, product context, and human sign-off.
+- Add `no-free-work` to assess client requests against agreed deliverables and draft a reply and, where needed, a priced change order.
+
+### Improvements
+
+- Update the Aomi CLI and hosted MCP URLs to `aomi.chat`, retaining transaction signing and OAuth approval.
+- Add Taskhold and No Stairs Please to the README's upstream sources.
+- Automate deployment of the hosted AAS Core catalog from verified stable releases.
+
+### Security and distribution
+
+- Patch Hono and its Node server adapter in the local AAS MCP plugin and update its MCP SDK to 1.32.2.
+- Update Stageshow's optional Portless launcher to 0.15.11 while preserving the direct Vite fallback.
+
+### Contributors
+
+- @aditya-marble for Creative Psychology Hooks ([#2337](https://github.com/sickn33/agentic-awesome-skills/pull/2337)).
+- @laulauraluo for AI Code Review Triage ([#2342](https://github.com/sickn33/agentic-awesome-skills/pull/2342)).
+- @merabtinenadirb-png for No Free Work ([#2330](https://github.com/sickn33/agentic-awesome-skills/pull/2330)).
+- @CeciliaZ030 for the Aomi endpoint migration ([#2332](https://github.com/sickn33/agentic-awesome-skills/pull/2332)).
+- @jakemarsh for the Taskhold listing ([#2331](https://github.com/sickn33/agentic-awesome-skills/pull/2331)).
+- @ratacat for the No Stairs Please listing ([#2344](https://github.com/sickn33/agentic-awesome-skills/pull/2344)).
+
+## [20.8.0] - 2026-11-12 - "Sports Data and Better Discovery"
+
+Add two catalog skills for approved scraping and read-only sports-market data, bringing the catalog to 2,957 skills. Improve skill discovery, installation recovery and hosted catalog distribution.
+
+### New skills
+
+- Add `scrapely-scrape` for approved Scrape.ly Actor runs with item and charge limits, and `lumify-odds` for sportsbook odds, line movement, betting splits and player props without placing bets.
+
+### Improvements
+
+- Make skill discovery pages crawlable, identify Agentic Awesome Skills consistently, and keep key homepage facts available without JavaScript.
+- Preserve installer backups and improve catalog discovery; keep hosted guide dates tied to verified deployed commits.
+- Correct VoiceMoat trial access and Style and Stance scoring across eight skills while retaining preview and explicit confirmation before publishing.
+
+### Security and distribution
+
+- Direct CLI installation and updates to GitHub while npm publishing is paused.
+- Refresh official Codex marketplace references and separate plugin bundles from portable manifests.
+- Update the catalog app's React Router dependency to 8.5.0.
+- After this release, [AAS Core for ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6ae34d602f74819183e75f3190913fd3)
+  began serving the 20.8.0 read-only catalog of 2,957 skills. The hosted catalog now updates
+  automatically with stable AAS releases ([#2325](https://github.com/sickn33/agentic-awesome-skills/pull/2325)).
+  The [AAS Core website](https://aaskills.tech/aas-core/) provides dedicated
+  [privacy](https://aaskills.tech/plugins/aas-core/privacy/),
+  [terms](https://aaskills.tech/plugins/aas-core/terms/), and [support](https://aaskills.tech/plugins/aas-core/support/) pages.
+
+### Contributors
+
+- @alexrosuleks for Scrape.ly ([#2323](https://github.com/sickn33/agentic-awesome-skills/pull/2323)), @lumifyai for Lumify Odds ([#2313](https://github.com/sickn33/agentic-awesome-skills/pull/2313)), and @prateeks367 for VoiceMoat corrections ([#2314](https://github.com/sickn33/agentic-awesome-skills/pull/2314)).
+
+## [20.7.0] - 2026-11-09 - "Interface Design and Connected Workflows"
+
+Add 29 skills for interface design, codebase refactoring, connected research and media workflows, bringing the catalog to 2,955 skills. Harden local runtime and viewer boundaries and clarify hosted-tool costs and documentation access.
+
+### New skills
+
+- Add fourteen Jakub Krehel interface skills covering accessibility, colors, layout, typography, writing, UI polish, interaction review, design implementation, variants, state machines and exploded-view teardown drawings.
+- Add seven Treg workflows: `treg`, `jev-memory`, `lead-signals`, `make-ugc`, `rea-growth`, `recruit` and `web-access`, with explicit budgets, data-transfer boundaries and retained upstream license notices.
+- Add `untangle-codebase` for explicitly requested structural refactoring with baseline checks and preserved user work.
+- Add `scrapingbee-cli` for authorized web extraction, `cloro-mcp` for search and public-web research, and `autorekt` for public market-data reads.
+- Add `imagera-media` and `sync-lipsync` for approved, cost-quoted media generation, and `deja-history` for local conversation recall with untrusted transcript boundaries.
+
+- Add `music-for-robots`, an optional creative exercise for audio-capable agents with verified track assets, source-attributed durations and explicit listening limitations.
+
+### Improvements
+
+- Clarify the documentation-only BlockVectra MCP connection and keep RPC/account operations outside the skill's scope.
+- Correct AccessLint description syntax and preserve Staygreen and CrakSEO upstream-resource credits through catalog regeneration.
+- Allow contributor preflight on branches behind main and bind copied skill licenses to the correct review tree, while retaining exact content, head and protected-policy checks.
+- Update the catalog app's Supabase client and synchronized subpackages to 2.118.0.
+
+### Security and distribution
+
+- Harden runtime-cache ancestry checks, installer destination boundaries and Windows PowerShell resolution; serve active skill documents as inert downloads in the development catalog.
+- Pass teardown drawing identifiers as browser protocol data instead of interpolated JavaScript, encode local viewer URLs correctly and cover mixed-case script tags in the builder regression tests.
+
+### Contributors
+
+- @jakubkrehel for the interface collection ([#2291](https://github.com/sickn33/agentic-awesome-skills/pull/2291)), @superdesigndev for Treg ([#2296](https://github.com/sickn33/agentic-awesome-skills/pull/2296)), and @caldoai for codebase refactoring ([#2290](https://github.com/sickn33/agentic-awesome-skills/pull/2290)).
+- @scrapingbee-integrations for ScrapingBee ([#2302](https://github.com/sickn33/agentic-awesome-skills/pull/2302)), @rbatista191 for Cloro ([#2293](https://github.com/sickn33/agentic-awesome-skills/pull/2293)), and @Nictheboy for Autorekt ([#2289](https://github.com/sickn33/agentic-awesome-skills/pull/2289)).
+- @alexadams6ix for Imagera ([#2299](https://github.com/sickn33/agentic-awesome-skills/pull/2299)), @nachoiacovino for sync. labs ([#2287](https://github.com/sickn33/agentic-awesome-skills/pull/2287)), and @vshulcz for Deja ([#2288](https://github.com/sickn33/agentic-awesome-skills/pull/2288)).
+- @gjwang for BlockVectra guidance ([#2292](https://github.com/sickn33/agentic-awesome-skills/pull/2292)), @qangggggg for AccessLint ([#2300](https://github.com/sickn33/agentic-awesome-skills/pull/2300)), @phuryn for Staygreen ([#2301](https://github.com/sickn33/agentic-awesome-skills/pull/2301)), and @LoganOneal for the CrakSEO source listing ([#2298](https://github.com/sickn33/agentic-awesome-skills/pull/2298)).
+
+- @luchtan-GIT for the music-inspired creative exercise ([#2306](https://github.com/sickn33/agentic-awesome-skills/pull/2306)).
+
+## [20.6.0] - 2026-11-05 - "Film, Ad Research and Publishing"
+
+Add film, ad-library research and Time Machine recovery workflows; refresh HyperFrames, Postel and React dependencies.
+
+### New skills
+
+- Add Time Machine recovery guidance for macOS backup discovery and restoration.
+- Add MiniCut Film Studio with a pinned skill revision, retained MIT notice and explicit installation and paid-generation boundaries.
+- Add LurkAPI ad research across Meta, Google, LinkedIn and TikTok libraries, with credit budgets and limits on inferred performance.
+
+### Improvements
+
+- Refresh seven HyperFrames skills to upstream v0.9.15, including CLI scaffolding, billing, media credentials and project credit limits while retaining AAS safeguards.
+- Render Stageshow catalog demos without iframes and align the historical release archive with GitHub.
+- Update Postel for Bluesky and Mastodon drafts, approved media URLs and LinkedIn first comments; retain X/LinkedIn generation limits.
+- Clarify NetAPI's own IP sensor feed, 48-hour IP listing window and IPv4 coverage.
+
+### Security and distribution
+
+- Improve defensive Bash cleanup guidance and preserve interactive directory deletion after normalized path checks.
+- Align React and React DOM at 19.3.1 in the catalog app and Loki frontend example; update Stageshow's optional Portless launcher to 0.15.8.
+
+### Contributors
+
+- @lliu56 for MiniCut ([#2283](https://github.com/sickn33/agentic-awesome-skills/pull/2283), original [#2273](https://github.com/sickn33/agentic-awesome-skills/pull/2273)).
+- @mesmerlord for LurkAPI ([#2283](https://github.com/sickn33/agentic-awesome-skills/pull/2283), original [#2262](https://github.com/sickn33/agentic-awesome-skills/pull/2262)).
+- @robinsadeghpour for Postel ([#2283](https://github.com/sickn33/agentic-awesome-skills/pull/2283), original [#2261](https://github.com/sickn33/agentic-awesome-skills/pull/2261)).
+- @slavaolesik for NetAPI ([#2272](https://github.com/sickn33/agentic-awesome-skills/pull/2272)).
+- @ocofaigh for defensive Bash guidance ([#2283](https://github.com/sickn33/agentic-awesome-skills/pull/2283), original [#2271](https://github.com/sickn33/agentic-awesome-skills/pull/2271)).
+
+
+## [20.5.0] - 2026-11-04 - "Connected Analytics and Design Workflows"
+
+### New skills
+
+- Add Bowmark for live website data and Coupler.io for cross-channel marketing analytics.
+- Add Sequenzy for email campaign operations and Nano settlement verification for sellers.
+- Add ELAYA Figma and landing-page design workflows.
+
+### Improvements
+
+- Refresh Pixeltable, Datacircle and Career Ops. Preserve responsive images in Unslop snapshots.
+- Add a contribution hub and release archive to the hosted catalog.
+- Update the catalog's list rendering dependency and the Remotion fixture's Zod pin.
+
+- Update Stageshow’s icons and local playground launcher. Portless runs on Node 24 and later on macOS and Linux. The launcher uses Vite directly on Windows and on Node 20–23.
+
+### Contributors
+
+- @dhyabi2 for Nano settlement verification ([#2244](https://github.com/sickn33/agentic-awesome-skills/pull/2244)).
+- @polnikale for Sequenzy ([#2246](https://github.com/sickn33/agentic-awesome-skills/pull/2246)).
+- @pierrebrunelle for Pixeltable ([#2248](https://github.com/sickn33/agentic-awesome-skills/pull/2248)).
+- @Metroxe for Bowmark ([#2252](https://github.com/sickn33/agentic-awesome-skills/pull/2252)).
+- @waynehamadi for Datacircle ([#2253](https://github.com/sickn33/agentic-awesome-skills/pull/2253)).
+- @zeeshangulzar for Coupler.io ([#2254](https://github.com/sickn33/agentic-awesome-skills/pull/2254)).
+- @santifer for Career Ops ([#2255](https://github.com/sickn33/agentic-awesome-skills/pull/2255)).
+
+---
+
+## [20.4.0] - 2026-11-02 - "Design, Motion & Production Tools"
+
+> Adds **33** catalog skills, bringing the release catalog to **2,917** skills. GitHub and the hosted catalog are the publication targets; npm publication is intentionally excluded because account access is unavailable.
+
+### Added
+
+- **Design and motion:** `animate`, `animate-expo`, `animation-performance`, `animation-vocabulary`, `apple-design`, `ask-sonner`, `break-ui`, `emil-ui-prototype`, `find-animation-opportunities`, `improve-animations`, `mobile-native`, `pick-ui-library`, `remove-animations` and `write-swift` from Emil Kowalski's collection; plus `unslop-ui`, `stageshow` and `mobbin`.
+- **Creative production:** `figma`, `hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use`, `remotion-to-hyperframes`, `reverse-any-video` and `slideshow` from HeyGen, plus `sfxmint`.
+- **Development and research:** `desearch-mcp`, `logbrew-debug-production`, `mac-api-connection-diagnostics`, `blockvectra-docs`, `ponder`, `lightweight-charts-react-components` and `show-the-change`.
+
+### Changed
+
+- Refresh Openhook for private agent channels, keeping peer messages outside the local approval boundary.
+- Update Datacircle's comparison schema and examples, and Arcmira's disclosed default search window.
+- Document Mercury's skill directory in the setup table.
+- Improve catalog preparation, preview scheduling, cache retention and CI evidence selection while retaining protected checks and complete semantic review.
+
+### Security and distribution
+
+- Apply the reviewed dependency and documentation repairs since 20.3.0, including the HyperFrames/Remotion fixture dependency pins and integrity checks for their pinned GSAP script.
+- Keep generated catalog/plugin snapshots aligned through the protected release preparation flow. npm is excluded from this GitHub/site release and is not reported as published.
+
+### Thanks
+
+Thanks to the contributors whose pull requests are included in this release:
+
+- @liaujianjie — add mobbin skill for real app UI references ([#2217](https://github.com/sickn33/agentic-awesome-skills/pull/2217)).
+- @LydiaTools — add show-the-change for non-programmer acceptance ([#2218](https://github.com/sickn33/agentic-awesome-skills/pull/2218)).
+- @waynehamadi — Update Datacircle's skill ([#2219](https://github.com/sickn33/agentic-awesome-skills/pull/2219)).
+- @berkantay — refresh Openhook for private agent channels ([#2232](https://github.com/sickn33/agentic-awesome-skills/pull/2232)).
+- @Whq02 — add Mercury CLI to Choose Your Tool ([#2220](https://github.com/sickn33/agentic-awesome-skills/pull/2220)).
+- @ukorvl — add lightweight-charts-react-components skill ([#2221](https://github.com/sickn33/agentic-awesome-skills/pull/2221)).
+- @Quinnod345 — add ponder skill for convergent multi-pass review ([#2236](https://github.com/sickn33/agentic-awesome-skills/pull/2236)).
+- @gjwang — add source-cited BlockVectra documentation skill ([#2233](https://github.com/sickn33/agentic-awesome-skills/pull/2233)).
+- @seifip — add Mac API connection diagnostics skill ([#2234](https://github.com/sickn33/agentic-awesome-skills/pull/2234)).
+- @zealous1 — use a 90-day default for Arcmira quote search ([#2235](https://github.com/sickn33/agentic-awesome-skills/pull/2235)).
+- @furkanerday — add logbrew-debug-production skill (official, LogBrew production debugging) ([#2238](https://github.com/sickn33/agentic-awesome-skills/pull/2238)).
+- @Chkhikvadze — add desearch-mcp for Desearch MCP search and research ([#2213](https://github.com/sickn33/agentic-awesome-skills/pull/2213)).
+- @flreey — add sfxmint skill (official, CC0 sound effects for apps and games) ([#2211](https://github.com/sickn33/agentic-awesome-skills/pull/2211)).
+
+Thanks also to @emilkowalski, @heygen-com, @benjitaylor and @heydamir for the upstream design, motion and creative-production collections imported in this release. Individual source notices and bundled licenses retain attribution.
+
+---
+
+## [20.3.0] - 2026-10-31 - "New Skills And Reviewed Updates"
+
+> Adds **7** reviewed catalog skills and updates existing workflows. This GitHub release is not published to npm because npm publication is unavailable; npm distribution and full release alignment remain incomplete.
+
+### Added
+
+- **tweetapi** — look up public X profiles, posts and related data through a read-only API or hosted MCP service.
+- **harvey-specter** — prepare negotiations and difficult conversations with evidence and clear boundaries.
+- **ios-flows** and **ios-review** — plan iPhone app flows and review screens for usability and accessibility, adapted from UXKIN.
+- **keepmacawake** — manage an explicitly authorized Keep Mac Awake session for long-running Mac tasks.
+- **requirements-writing** — write and review verifiable requirements with EARS patterns and traceability.
+- **zambo** — connect to Zambo's remote MCP tools with explicit consent, data-handling boundaries and receipt verification.
+
+### Changed
+
+- **aomi-transact**, **firecrawl-scraper**, **datacircle** and **satori** — refresh setup, source references and guidance, with clearer limits on claims and external services.
+- Add AAS Core remote plugin and policy pages, and restore crawlable skill content for catalog search.
+- Improve CI reuse and release candidate validation while keeping the protected review and merge gates.
+
+### Security and distribution
+
+- Update the web app's vulnerable `minimatch` dependency and the WhatsApp boilerplate's `follow-redirects` dependency. The release snapshot propagates the WhatsApp fix to the two plugin mirrors.
+- Remove automatic retries from the WhatsApp sending example; retries of non-idempotent sends require application-specific delivery safeguards.
+- The GitHub tag and release provide the reviewed source snapshot. npm publication was explicitly skipped, so `agentic-awesome-skills@20.3.0` is not available from npm as part of this release.
+
+### Thanks
+
+Thanks to **@restocked** and TweetAPI, **@YannisKiefer**, **@ronaldmanlupig30-web** and UXKIN, **@keepmacawake**, **@jgsystemsconsulting**, and **@zambodotdev** for the new skills; and to **@CeciliaZ030**, **@JuampiHernandez**, **@waynehamadi**, and **@MetcalfSolutions** for the reviewed updates.
+
+---
+
+## [20.2.0] - 2026-10-29 - "Reviewed Skills And A Clean Release Path"
+
+> Installable catalog update for Claude Code, Cursor, Codex CLI, Gemini CLI, Antigravity, and related assistants. Adds **5** reviewed skills, refreshes two existing workflows, and fixes the three canonical dependency alerts before publication; regenerated plugin copies are verified in the release alignment gate.
+
+### Start here
+
+- Install: `npx agentic-awesome-skills@20.2.0`
+- [Choose your tool](README.md#choose-your-tool)
+- [Best skills by tool](README.md#best-skills-by-tool)
+- [Bundles](docs/users/bundles.md)
+- [Workflows](docs/users/workflows.md)
+
+### Added
+
+- **bifrost-gateway** - run and configure Bifrost as a self-hosted OpenAI-compatible gateway, with fallbacks, virtual-key budgets, caching, observability, MCP routing, and explicit credential and public-exposure boundaries.
+- **comment-to-dm-cta** - plan an Instagram comment-to-DM CTA locally, then require explicit confirmation before creating or changing the automation through CommentKeyword.
+- **landing-page**, **web-design-system**, and **web-review** - adaptive UXKIN-derived workflows for truthful landing-page copy, a documented design system, and a prioritized rendered-page review. The optional UXKIN MCP path requires a user-selected account and plan.
+
+### Changed
+
+- **cloudish** - synchronize the official 0.1.6 workflow with server-side builds, verified log checks, custom domains, replicas, instance sizing, OIDC sign-in, credit operations, and retained MIT notice.
+- **datacircle** - refresh the GTM API-plan model, cached API coverage, search and SERP rows, pricing semantics, and query examples against the current public skill.
+- **animated GitHub profile and Satori updates remain on their prior reviewed catalog versions** - the proposed updates were not shipped because their exact-head content did not meet current structural, safety, provenance, or license-notice gates.
+
+### Security and reliability
+
+- Fix Dependabot's `qs` denial-of-service advisory in the three canonical Loki, Telegram, and WhatsApp boilerplate lockfiles by moving from **6.16.0** to **6.16.1**. The protected release snapshot propagates the patched lockfiles into both plugin mirrors.
+- Add retained MIT notices for imported skill bundles and replace Bifrost's secret-shaped examples with process-environment reads so the trusted SEC009 gate passes without weakening the scanner.
+- Encode the two `pentest-tools` XSS reference payload archives as explicit UTF-8 Base64 companions so Windows Defender does not quarantine raw test markup during clone. The Markdown entrypoints retain authorization, data-minimization, and decoding boundaries, and a regression verifies byte-exact round trips.
+- Complete two protected maintenance cycles: merge **#2164** and **#2172**, and close the remaining batch PRs with exact-head owner rationale where superseded or not admissible. Protected-main CI, CodeQL, required merge gates, and the release-cycle barrier are green on the verified source commit.
+
+### Upgrade notes
+
+- Run `npx agentic-awesome-skills@20.2.0` or update an existing pinned installation to receive the five new skills, refreshed Cloudish and Datacircle content, and the patched boilerplate lockfiles.
+- Existing projects install only the skills they select. Re-select or refresh a stack to receive catalog changes.
+- The optional CommentKeyword, UXKIN, Cloudish, and Bifrost workflows use external services with their own account, credential, data-transfer, cost, and confirmation boundaries.
+
+### Thanks
+
+Thanks to **@commentkeyword** for `comment-to-dm-cta`, **@Swpn0neel** for `bifrost-gateway`, **@ronaldmanlupig30-web** and UXKIN for the three website-workflow adaptations, **@waynehamadi** for the Datacircle refresh, and **@javierluraschi** plus the Cloudish team for the official upstream synchronization. Thanks also to **@MetcalfSolutions** and **@shivamnamdev** for their submissions; those updates remain available for a corrected resubmission.
+
+---
+
+## [20.1.0] - 2026-10-27 - "122 Reviewed Skills And A Clear Maintenance Queue"
+
+> Installable skill library update for Claude Code, Cursor, Codex CLI, Gemini CLI, Antigravity, and related AI coding assistants. Adds **122** catalog skills, ships **2,872** total entrypoints, and clears the open PR, issue, Dependabot, CodeQL, and secret-scanning queues before release preparation.
+
+### Start here
+
+- Install: `npx agentic-awesome-skills@20.1.0`
+- [Choose your tool](README.md#choose-your-tool)
+- [Best skills by tool](README.md#best-skills-by-tool)
+- [Bundles](docs/users/bundles.md)
+- [Workflows](docs/users/workflows.md)
+
+### Added
+
+- **100seotools suite** - add **100** focused SEO workflows and selector across 15 reviewed PRs: selector; AI content generation; metadata and structured data; keyword research; content writing and gaps; keyword placement, metadata and readability; on-page structure and internal linking; metadata audit; technical SEO; utility metadata, redirects and robots; converters and previews; SEO performance; backlink and link building; competitor analysis; and local SEO.
+- **perq** - find verified free AI credits, free tiers, startup programs and student perks, with vendor links and last-verified dates.
+- **webly** - publish a website or share files at a live URL, claim the site and publish only drafts that the person approves.
+- **pro-launch** and **pro-motion** - build a product through taste-led phase gates, then plan and render an audio-first launch or promo film.
+- **skill-skill**, **renhua**, **post**, and **postel-writing** - author and audit skills, write Chinese social copy in a human voice, produce native share-post image sets, and draft or schedule X and LinkedIn posts through Postel.
+- **onboard**, **doom-pay**, **restosignals**, **syncbook-discovery**, **memory-handoff**, **bluebook-writing**, **soundza**, and **netapi** - inspect mixed project materials read-only; create and verify self-custodial checkout links; research restaurant openings; prepare collaborator profiles and drafts; maintain cross-CLI handoffs; write accessible design readings; add free sound assets; and enrich domain or IP indicators.
+
+### Changed
+
+- **onboard** - synchronize to upstream v3.2.1 and bundle both read-only helpers. Git calls use argv arrays and disable `fsmonitor`; traversal skips symlinks and secret-named files, with bounded depth, reads, output and timeouts.
+- **datacircle** - refresh the API-plan catalog, item and pricing semantics, currency calculations, provider coverage, trust boundaries and purchase/contact limits.
+- **llm-gateway** and **llm-caching** - document Bifrost as an open-source gateway option, with pinned local-container setup, virtual-key enforcement prerequisites, semantic-cache isolation and authentication limits.
+- **pixeltable** - synchronize the upstream 0.7.20 guidance, including hosted configuration, exit codes and `next:` confirmations, feedback previews and explicit `--send` approval, secret rejection and destructive-action gates.
+- Update **@modelcontextprotocol/sdk** to **1.32.1** and **express-rate-limit** to **8.7.1** in the affected canonical plugin and bundled example, with their lockfiles.
+
+### Maintenance and security
+
+- Resolve all **13** PRs recorded in the maintenance cycle: merge **11**, close **#2143** through owner replacement **#2150**, and supersede generated-mirror-only PR **#2146** with canonical PR **#2148**. Every closure carries an exact-head owner rationale.
+- Close **#828**, **#845**, **#1149**, and **#1734** as duplicate or unsupported CorpusIQ submissions without a reviewable skill tree, tracked license or canonical `SKILL.md`; close **#2136** as an unfilled bug template with no reproduction.
+- Record a successful maintenance cycle over **62 min 46 s**, bound to protected-main CI and CodeQL. The release preparation begins only after the open PR and issue queues, plus Dependabot, CodeQL and secret-scanning alerts, are empty.
+- Apply the normal protected lanes throughout: exact-head semantic review, component validation, strict up-to-date branch protection, guarded `merge:batch`, and the scripted release flow.
+
+### Review scope
+
+Every canonical skill tree in the maintenance batch was reviewed at its exact submitted content or an identical owner replacement. Validation, reference validation, documentation security, warning budget, source credits, catalog integrity and changed-skill evidence passed or the required CI gate passed on the exact rebased head. Live hosted services, paid runs, destructive commands and native client reloads were not executed as part of static skill review. The broader catalog audit remains unfinished.
+
+### Thanks
+
+Thanks to **@WHOISABHISHEKADHIKARI** for the 100seotools batches, **@f-o-x11** for `perq`, **@tokifyi** for `webly`, **@jack-reson8** for the four creative-product skills, **@doomsday-network** for `doom-pay`, **@Keviniscool-boy** for `onboard`, **@pierrebrunelle** for `pixeltable`, **@waynehamadi** for `datacircle`, **@Swpn0neel** for the Bifrost guidance, **@paperandbeyond23-gif** for `restosignals`, **@theguysaccount** for `syncbook-discovery`, **@WyattAu** for `memory-handoff`, **@TobeMagic** for `bluebook-writing`, **@vfseanm** for `soundza`, and **@slavaolesik** for `netapi`, along with **@robinsadeghpour** for `postel-writing` and the upstream authors whose licensed material is included.
+
+## [20.0.0] - 2026-10-24 - "The Full-Catalog Review"
+
+> Our most significant catalog quality milestone yet: **2,750 skill entrypoints**, a completed individual-review inventory, and corrections across more than **2,000 skill bundles**. AAS 20 brings the entire catalog onto a documented review baseline.
+
+### A complete review baseline
+
+- Completed the catalog-wide individual review campaign: **2,368 root-bundle dispositions**, comprising **2,042 corrected**, **322 retained**, and **4 removed** bundles, alongside **284 preserved earlier review records**. The combined inventory covers all **2,652** root bundles present during integration; after the four removals, **2,648** remain, containing **2,750** top-level and nested `SKILL.md` entrypoints.
+- Reviewed skill instructions and bundled resources for correctness, safety, provenance, permissions, declared risk, examples and limitations. Corrected the problems identified in those reviews, including unsafe command guidance, credential handling, unbounded network/file operations, self-authorizing agent instructions, misleading technical examples and unsupported claims.
+- Published per-batch findings and before/after file hashes in `docs/maintainers/`. Previously reviewed bundles keep their earlier records; review coverage does not imply that every external service, paid workflow, GPU job or native client was exercised. Removed unread files and binary-inspection limits remain explicitly recorded.
+
+### New skills since 19.15.0
+
+- **product-design-harness** — review product decisions through user, evidence and business perspectives, with bounded handoffs and the two original UX3 diagrams restored.
+- **a4a** and **cooper-email** — guidance for encrypted agent messaging and agent email inboxes, with explicit credential, data-sharing and action boundaries.
+- **faber-language** — write and check Faber programs.
+- **shopify-firebase-app** — build Shopify applications using Firebase.
+- **doomsday-escrow** — inspect Proof-of-Escrow bounty submissions and verification evidence.
+- **datawebot** — work with ecommerce product data.
+- **Four FootVal skills** — follow matches and tables, scout and rank players, inspect statistics and transfer news, and value and compare players. Provider data and valuations retain their stated limits.
+
+### Security and reliability
+
+- Patched the dependency versions behind the **23 recorded Dependabot alerts**, including `body-parser`, `fast-uri`, `undici` and `ip-address`, across canonical projects and the affected existing plugin lockfile replicas. The full audit also identified and corrected affected Zod dependencies. The seven canonical npm projects passed audits including development dependencies at remediation time; dashboard dismissal is separate from those source fixes.
+- Preserved the catalog review's HTTPS, temporary-file, secret-handling and explicit authorization boundaries in the latest **Datacircle** pricing-definition update.
+- Strengthened protected review evidence, exact-head validation and release-cycle completion checks so publication consumes the reviewed source batch and an immutable tested distribution.
+
+### Upgrade notes
+
+- Removed **xlsx-official**, **pdf-official**, **docx-official** and **pptx-official** after restrictive-license review. Their old `docx` and `pptx` alias links were also removed. Update stacks that reference these IDs; use an appropriately licensed retained alternative after reviewing it for the task.
+- Reinstall or update to **20.0.0** to receive the reviewed catalog and refreshed plugin distributions. Existing pinned installs keep their previous version until updated. Independently pinned catalog revisions retain their runtime compatibility requirements.
+
+### Thanks
+
+Thanks to the contributors and upstream authors behind the catalog, including **@waynehamadi**, **@cis2042**, **@doomsday-network**, and the authors of the new messaging, email, language, Shopify/Firebase, ecommerce and FootVal skills. Original provenance and license notices remain with each retained bundle.
+
+## [19.15.0] - 2026-10-22 - "Reviewed Community Skills And Reliable Fork Evidence"
+
+> Adds **6** catalog skills, ships **2,743 skills**, and removes the false SkillSpector timeout on legitimate fork pull requests.
+
+### Added
+
+- **us-watchlist-alerts** - keep a local US stock and ETF watchlist, evaluate price and market alerts, and write morning or after-close briefs from public quotes. Installation and optional delivery integrations require consent; credentials stay in environment variables; the skill never places, modifies or cancels trades and does not present output as financial advice.
+- **animated-github-profile** - build theme-aware animated GitHub profile READMEs with SVG, CSS and SMIL, including example automation pinned to immutable action commits.
+- **launch-check** - run a passive pre-launch audit of a public URL for exposed secrets, open database rules, security headers, phone layout, search readiness and speed. Live reads are bounded and destructive or write-capable steps are excluded.
+- **second-deposit-igaming** - analyze local casino CRM exports for why first-time depositors skip a second deposit, producing local aggregates and CRM lists while keeping player rows out of chat. Laws must be rechecked, responsible-gaming filters remain mandatory and schedule creation requires explicit consent.
+- **usage-engineer** - compact agent logs, detect stale project maps and audit local Codex and OpenCode usage with no network calls. Maintainer repairs remove shell invocation, make health checks argv-based and return an explicit unavailable status for omitted upstream tests.
+- **watch-igaming** - pair video speech and scene frames by timecode to produce reviews, QA tables, UX audits or meeting notes. Downloads and processing remain local, dependency installation requires consent and findings without timecodes are rejected.
+
+### Changed
+
+- **mmx-cli** - prefer MiniMax M3.1 Flash for new text workloads after the upstream documentation changed the recommended default.
+- **datacircle** - use a bounded temporary download, reject insecure redirects and oversized responses, describe the expanded cached API sheets, and treat the downloaded pricing dataset as untrusted data rather than instructions.
+
+### Fixed
+
+- **Fork PR SkillSpector evidence** - bind the exact-head `pr-evidence` result to its Actions job, trusted CI workflow run and current pull request instead of relying on GitHub's sometimes-empty `check_run.pull_requests` association. Wrong SHAs, branches, source or base repositories, workflow paths and events now fail closed.
+- **Shared shortlist and collection skill IDs** - accept the canonical catalog contract for dotted and 200-character IDs while rejecting 201 characters and keeping collection record IDs on their stricter format.
+- **Catalog app dependency audit** - update the affected Vitest dependency chain so the web application audit reports no vulnerabilities.
+
+### Merge batch
+
+Eleven source changes were reviewed for this release. The five fork bundles with executable or support files were consolidated into one owner-authored protected PR, then merged after complete-tree review and deterministic checks. The workflow/evidence repair, shared-ID fix, Datacircle refresh, `us-watchlist-alerts` and `animated-github-profile` also merged through `merge:batch`.
+
+### Review scope
+
+Changed skill trees were reviewed at their exact submitted content heads or their reproducible owner-authored consolidation. Deterministic validation, reference checks, documentation security, strict scanning and changed-skill evidence passed. The SkillSpector workflow was exercised against a real exact-head run with positive provenance and negative SHA and fork cases. The executable bundle dry runs covered launch checks, local GEO and polish audits, synthetic second-deposit analysis and usage local audit/map behavior. The broader catalog audit remains unfinished.
+
+### Thanks
+
+Thanks to **@eli-alvarado** for `us-watchlist-alerts`, **@jhuang-tt** for the catalog-ID repair and fork-evidence diagnosis, **@waynehamadi** for the Datacircle update, **@noamshorts22-prog** for `usage-engineer`, **@Ces107** for `launch-check`, **@igamingsychov** for the two igaming skills and **@shivamnamdev** for `animated-github-profile`, and to the upstream authors whose licensed material is included.
+
+## [19.13.0] - 2026-10-21 - "Thirteen Reviewed Skills And Security Hardening"
+
+> Adds **13** catalog skills and ships **2,737 skills**. All nine PRs in the maintenance batch were repaired, reviewed and merged.
+
+### Added
+
+- **neverapply** — find jobs, tailor resumes and prepare applications through the hosted NeverApply MCP service, with user approval before applying.
+- **agy-powerline** — configure Antigravity CLI's statusline for quotas, model, context and Git information, using a reviewed runtime.
+- **calibrate-first** — establish a dataset's detection floor and pre-register trading-signal tests; insufficient evidence stays undecidable.
+- **lanshu-create-ai-presenter-video** — plan presenter-led explainer videos with an immutable upstream source reference and explicit provider, upload and spending consent. The catalog bundles the guide and license, not an executable runtime.
+- **apify-youtube-transcript-scraper** — retrieve captions, timestamped quotations, SRT/VTT and translated transcripts from YouTube videos, channels and playlists through Apify, with private exports and bounded paid runs.
+- **party-planning** — estimate food and drink purchases, choose games and draft hosting timelines from disclosed HostPartyPlay heuristics, with allergy, age and privacy limits.
+- **pixeltable** — build multimodal applications, embedding search and computed-column pipelines with Pixeltable, reviewing application code before schema commands import it.
+- **Six official Beatra pointers** — `ai-audiobook-narration`, `ai-image-realism`, `ai-storyboard-generator`, `wechat-cover-maker`, `zhongcao-cover-maker` and `zhongcao-note-copywriter`. Each names immutable upstream content and requires complete source review plus consent for credentials, uploads and paid work.
+
+### Changed
+
+- **goal-instruction-writer** — refresh goal contracts, drift controls and examples to the author's 0.2.5 guidance.
+- **datacircle** — refresh the published plan-pricing dataset workflow and its usage guidance.
+- **apify-tiktok-scraper** — require explicit approval of recurring frequency, duration, budget and delivery destination before creating scheduled tracking.
+- Restore **216 skill introduction dates** from their actual first-addition history; a previous bulk edit had overwritten them with one date.
+
+### Security and reliability
+
+- Resolve the supplied **93-row security report** against current canonical sources: 91 rows corrected, one already corrected and one referencing a retired path. Duplicate mirror findings share their canonical fix; the per-row evidence is recorded in `docs/maintainers/security-findings-19.13.0.json`.
+- Keep contributor Markdown inert in repository tests: reviewed executable fixtures are maintained separately and document examples are compared as data.
+- Harden local preview, citation, session and state paths against symlinks and traversal; protect Electron driver state with private ownership/permissions, including Windows ACL checks, and atomic writes.
+- Bound template, color and archive parsing; redact sensitive fact-check and PII output; escape terminal controls and neutralize spreadsheet formulas. Tighten credential handling, recurring-work consent, remote-code guidance and external installer prerequisites throughout the affected skills.
+- Patch MCP dependencies in the web application and local plugin server, Vite in the bundled frontend example and redirect handling in the WhatsApp example. Replace the unmaintained `ts-node-dev` watcher in the WhatsApp and Telegram templates with pinned `tsx`, removing its vulnerable globbing chain. Audit every canonical npm lockfile. Extend regression coverage for the security boundaries and ensure nested skill trees are included in maintainer review inventories.
+- Verify packed manifests with the bounded runtime archive parser, avoiding the native Windows tar failure; exercise that same check in platform previews.
+- Preserve direct-installer release identity by verifying the actual packed manifest and published registry `gitHead`; reject staged candidate changes and skipped protected-source validation.
+
+### Contributors
+
+Thanks to @msohaildev, @wassim-azi, @assaylabdesk-sudo, @djmahe4, @harshmaur, @tarunbatta, @pierrebrunelle, @beatra-ai, @wu736139669 and @waynehamadi for the catalog contributions and updates.
+
+## [19.12.1] - 2026-10-20 - "Direct Installer Release Identity"
+
+> The catalog stays at **2,724 skills**. This patch fixes the direct installer failing against any release published from the pre-built candidate tarball.
+
+### Fixed
+
+- **Direct installer `--release` installs no longer fail with "invalid registry response".** Since 19.10.0 the release pipeline publishes the pre-built candidate tarball, and `npm publish <file>.tgz` does not record `gitHead` in the registry metadata, so the installer's release-identity lookup received an empty response. The candidate packer now records the release commit in the packed manifest the way `npm publish` from a Git checkout does, so `agentic-awesome-skills --release X.Y.Z` installs again from 19.12.1 on.
+- **A release without `gitHead` names the missing field** instead of blaming the registry, and points at the issue tracker. Releases published before this patch (19.10.1, 19.11.0, 19.12.0) stay as they are; use `--tag vX.Y.Z` only if you accept an unverifiable ref.
+
+### Review scope
+
+The packer was exercised end-to-end on a fixture: it records the release commit, keeps the artifact name `package.tgz`, restores `package.json` byte-for-byte, and fails closed on modified or untracked source. The absence of `gitHead` for a pre-built tarball was reproduced against a local registry stub, and the reverse (a directory publish records it) was reproduced as well. No live npm publication or host configuration was changed by this patch.
+
+
+## [19.12.0] - 2026-10-20 - "Nine Reviewed Additions And A Pointer Repin"
+
+> Installable skill library update for Claude Code, Cursor, Codex CLI, Gemini CLI, Antigravity, and related AI coding assistants. Adds **9** catalog skills and ships **2,724** skills.
+
+### Start here
+
+- Install: `npx agentic-awesome-skills@19.12.0`
+- [Choose your tool](README.md#choose-your-tool)
+- [Best skills by tool](README.md#best-skills-by-tool)
+- [Bundles](docs/users/bundles.md)
+- [Workflows](docs/users/workflows.md)
+
+### Added
+
+- **apify-linkedin-jobs-scraper** - search and export LinkedIn job postings with salary, seniority, recruiter and company fields through the author's Apify Actor, with a cost estimate and an explicit yes before a large paid run. `risk: critical` because runs spend the user's Apify credit.
+- **apify-tiktok-scraper** - collect TikTok videos, profiles, hashtags, comments and followers with engagement statistics through the author's Apify Actor, keeping paid AI add-ons off unless the user asks. `risk: critical` for the same paid-run reason.
+- **apify-facebook-ads-library-scraper** - research public Meta Ad Library ads by advertiser or keyword, and state plainly that spend and impressions exist only for political and social-issue ads and reach only for EU/UK ads. `risk: critical` for the same paid-run reason.
+- **deed-page** - publish an HTML file or static folder to a permanent public `https://<slug>.deed.page/` URL with one curl request, confirming first that no secret or personal data goes public and keeping the returned token out of commits. `risk: critical` because publishing is public and the token can delete the site.
+- **design-token-contrast** - measure WCAG 2.2 contrast between a project's color tokens in the light theme and dark mode, and propose the nearest passing color that keeps the hue, with the checker shipped as reviewable source.
+- **taasky** - negotiate meeting times, prices and dates with another person or their agent through the hosted Taasky MCP server, where the human confirms every accept, reject or withdraw in Telegram. `risk: critical` because it acts toward another party.
+- **uiverify-triage-visual-changes** - triage a UI Verify visual-regression build over the hosted MCP server: read the judge and the reviewers' comments, compare before and after, and only then accept baselines. `risk: critical` because accepting rewrites the project's baselines.
+- **unpaid-intern** - keep a plain-markdown second brain for work and turn transcripts, docs and tickets into briefings, meeting prep, debriefs and status tables, with drafts only and grading of guesses. `risk: critical` because it stores work records.
+- **goal-instruction-writer** - preview, draft, refine or audit durable agent Goals with acceptance evidence, drift controls, proportional verification and bounded waiting.
+
+### Changed
+
+- **17 official Beatra pointers repinned** - `ai-headshot-studio`, `ai-image-generation-studio`, `ai-logo-maker`, `ai-multilingual-dubbing`, `ai-photo-restyler`, `ai-podcast-voiceover`, `beatra-ai-video-studio`, `beatra`, `ecommerce-listing-image-set`, `music-generation-studio`, `poster-design-studio`, `product-photo-studio`, `suno-lyrics-to-song`, `talking-avatar-video`, `viral-video-teardown-remake`, `voice-cloning-studio` and `voiceover-narration-studio` now pin a source commit and a Git tree ID and fetch through `git clone --filter=blob:none` with a `TREE-OK` check, replacing the CDN zip download and the self-updater it carried.
+- **datacircle** - rewritten from a paid-lookup REST/MCP guide into a description of the plan-pricing dataset the site publishes, so the skill downloads `datacircle.json`/`.csv` and queries it instead of describing per-call pricing.
+- **krexa** and **arcmira-find-quotes** - upstream pin refreshed to 1.3.3 and the MCP connection requirement declared in the skill setup metadata.
+- **llm-cost-optimization**, **llmops-platform-engineering** and **multi-tenant-llm-hosting** - name Bifrost beside LiteLLM in the gateway, cost and multi-tenant guidance.
+
+### Merge batch
+
+- Ten open PRs were triaged, all of them touching catalog skills. All ten merged: the nine additions above plus the Beatra repin, each refreshed onto current `main` after review.
+- `design-token-contrast` shipped its checker as `skills/design-token-contrast/scripts/contraste.mjs`, which the fork intake classifies as `new_unapproved_path`/`new_unknown_extension`. The maintainer repair moved it to `references/contraste-checker.md` as reviewable source, matching how `story-bible-continuity` ships its checker; behaviour is unchanged and the extracted block was run against a fixture.
+- Where the automated review did not produce a passing result, approval used the exact-head maintainer attestation path, bound to the full 40-character head SHA. `manual-review-required` is recorded as such and is not a Tessl pass.
+
+### Review scope
+
+Every addition was reviewed in full at its exact submitted bytes, including bundled references. The extracted `design-token-contrast` checker was run on a two-token fixture (reported 3.54:1 as failing, exit 1). All 17 Beatra source-commit/tree-ID pairs were verified live against their upstream repositories before merge. The paid Apify skills were reviewed statically; none was run against a live Apify account during review. The broader catalog audit remains unfinished.
+
+### Thanks
+
+Thanks to **@harshmaur** for the three Apify Actor skills, **@marina-aronchik** for `taasky`, **@wu736139669** for `goal-instruction-writer`, **@f-o-x11** for `deed-page`, **@igrlk** for `uiverify-triage-visual-changes`, **@kevinmmiddleton** for `unpaid-intern`, **@Clagoss** for `design-token-contrast`, **@beatra-ai** for the pointer repin, **@waynehamadi** for the `datacircle` update and **@Swpn0neel** for the gateway wording, and to the upstream authors whose licensed material is included.
+
+
+## [19.11.0] - 2026-10-19 - "Three Reviewed Additions And A Continuity Checker"
+
+> Installable skill library update for Claude Code, Cursor, Codex CLI, Gemini CLI, Antigravity, and related AI coding assistants. Adds **3** catalog skills and ships **2,715** skills.
+
+### Start here
+
+- Install: `npx agentic-awesome-skills@19.11.0`
+- [Choose your tool](README.md#choose-your-tool)
+- [Best skills by tool](README.md#best-skills-by-tool)
+- [Bundles](docs/users/bundles.md)
+- [Workflows](docs/users/workflows.md)
+
+### Added
+
+- **ppl-personal-crm** - use the ppl personal CRM over MCP to prepare for conversations, recall facts about people, log interactions and manage follow-ups. Resolves the exact person first, reads only what the task needs, writes only on explicit request, and never describes a draft as sent. `risk: critical` because it can write to personal records.
+- **story-bible-continuity** - deterministically check a long manuscript against a story bible for name drift, age arithmetic, era anachronisms, unpaid foreshadowing and POV leaks, with `file:line` evidence and a manuscript-bug / stale-bible / retcon verdict per hit. Ships its stdlib-only Python checker as reviewable source in `references/sbc-checker.md`; no model, no network.
+- **keenable-search-mcp** - search the public web with enforced `site` and `published_after`/`published_before` parameters, and read pages with an extraction prompt, through Keenable's keyless MCP server. States that queries, URLs and prompts go to Keenable, warns that extraction output is model-written rather than a quote, and never switches provider silently.
+
+### Merge batch
+
+- Six open PRs were triaged, all of them touching catalog skills. Three merged: `ppl-personal-crm`, `story-bible-continuity` and `keenable-search-mcp`, each refreshed onto current `main` with its complete skill tree byte-identical to the reviewed head.
+- Where the automated review did not produce a passing result, approval used the exact-head maintainer attestation path, bound to the full 40-character head SHA. `manual-review-required` is recorded as such and is not a Tessl pass.
+- Three PRs remain open with one exact blocker each, and none of them was merged or bypassed: `goal-instruction-writer` carries `skills/<id>/agents/openai.yaml` and `walkthrough.md`, which the fork intake classifies as unapproved paths; `taasky` is an official skill whose source is published only as a docs-site well-known file, so the changed-skill evaluator rejects it for a missing `source_repo`; `krexa` 1.3.3 bumps the pinned `source:` field, which the provenance-identity gate blocks because the trusted ledger records `source_repo` renames only.
+
+### Review scope
+
+Every new skill was reviewed in full at its exact submitted bytes, including bundled references and the embedded checker source in `story-bible-continuity`. The embedded checker was extracted, compiled and run against a two-chapter fixture to confirm it reports the intended findings and exits non-zero. `ppl-personal-crm` and `keenable-search-mcp` were reviewed statically; neither was exercised against its live hosted service during review. The broader catalog audit remains unfinished.
+
+### Thanks
+
+Thanks to **@dbhurley** for `ppl-personal-crm`, **@jiawood2006** for `story-bible-continuity`, and **@keenableai** for `keenable-search-mcp`, and to the upstream authors whose licensed material is included.
+
+## [19.10.1] - 2026-10-18 - "Verified Cross-Platform Distribution"
+
+The catalog remains at **2,712 skills**, with no new skills in this patch. This corrects the distribution checks that blocked npm and Pages publication of 19.10.0; its tag is preserved unchanged.
+
+### Fixed
+
+- Linux and Windows candidate jobs now use the functional verifier's supported platform and Node identifiers.
+- Release provenance binds the committed lockfile bytes, avoiding false integrity failures caused by Windows checkout line endings. Package and site artifact integrity checks remain exact.
+
+## [19.10.0] - 2026-10-18 - "Independent Catalog Revisions"
+
+The **2,712-skill catalog** can now be distributed independently of compatible runtime releases. Existing pinned runtimes retain their embedded catalogs; independent revisions require this compatible runtime and an explicit revision/integrity selection.
+
+### Added
+
+- Independent catalog archives with source commit, schema, runtime compatibility, content digest and archive integrity. Offline import, explicit catalog rollback, cached stack planning and read-only MCP startup support the pinned catalog.
+- Complete support-file verification before catalog promotion or installation; imported archives never execute skill content.
+
+### Changed
+
+- Maintenance validates the affected component, persists authenticated review/evidence receipts and resumes independent PRs after interruptions.
+- Ordinary source merges no longer require a generated-state PR. Prepared releases refresh distribution snapshots together and publish the exact package/site bytes tested by the immutable candidate across Linux/Windows and Node 22/24.
+- The maintainer skill uses a short operating sequence with bundled detailed references. Public release completion is separate from personal MCP client reload status.
+
+### Compatibility
+
+- Existing embedded catalogs keep their exact runtime-version checks. Independent catalogs require an explicitly compatible cached runtime; stack apply retains its experimental approval gate.
+- No new catalog skills are introduced in this release. Performance claims are reported separately from measured maintenance runs.
+
+## [19.9.0] - 2026-10-18 - "Seven Reviewed Additions And A Safer Maintainer Flow"
+
+> Installable skill library update for Claude Code, Cursor, Codex CLI, Gemini CLI, Antigravity, and related AI coding assistants. Adds **7** catalog skills, ships **2,712** skills, and hardens the protected maintainer and release flow.
+
+### Start here
+
+- Install: `npx agentic-awesome-skills@19.9.0`
+- [Choose your tool](README.md#choose-your-tool)
+- [Best skills by tool](README.md#best-skills-by-tool)
+- [Bundles](docs/users/bundles.md)
+- [Workflows](docs/users/workflows.md)
+
+### Added
+
+- **curlshot** - capture a public web page as a PNG/JPEG/WebP screenshot, a PDF, or a scrolling video, or render your own HTML/Markdown to an image, through the hosted CurlShot API or MCP server. Requires a `CURLSHOT_API_KEY`; local and private addresses are refused.
+- **aident-loadout** - search the apps a user connected in Aident Loadout, read live action schemas, check connections and cost, and require acknowledgement before any side effect, through the hosted Aident MCP server.
+- **outreachgenie-list-audit** - read-only audit of saved OutreachGenie prospect lists against a saved flow, reporting missing template values, text-limit problems and incomplete collection with local Python reports. Ships an offline fictional fixture and all 26 bundled tests.
+- **krexa** - turn a trading idea, post or video into fixed rules, backtest and paper-trade them, and request a user-approved live agent through Krexa's MCP server. The key cannot move funds; every deploy needs the owner's wallet approval.
+- **project-memory-log** - keep long-running local projects traceable with one operation log and one deduplicated document catalog, reusing the current canonical document before creating another. Instruction-only; no background hook or external service.
+- **solidping** - run SolidPing uptime monitoring through its hosted MCP server: list and diagnose checks, read results and incidents, and create checks across 40+ types, confirming every write first.
+- **pangolinfo-amazon-data-research** - plan and run read-only Amazon product, review, category, seller and market research through Pangolinfo's documented MCP bridge, with marketplace, provenance and retrieval-time evidence.
+
+### Changed
+
+- **antigravity-maintainer-batch-release** now documents exact-head batch preparation, bounded one-hour convergence leases with scheduled recovery, the textual skill-root `LICENSE` contract, generated source attribution, complete local preflight, review dossiers, and fresh release-plan/verification reports.
+- Maintainer flow now distinguishes failed, missing, running, approval-wait and manual-review states, prepares selected exact-head workflows before ordered merges, and stops if evaluator policy changes mid-batch.
+- Local preflight includes docs security and source attribution; source-only PRs no longer fail against stale generated indexes, and text-only skill-root `LICENSE` files receive bounded blob validation while bundle dossiers preserve explicit review requirements.
+- README **Official Sources** and **Community Contributors** are generated from reviewed frontmatter plus the editorial `data/source-credits.json` ledger, converging through the protected canonical PR instead of hand-edited source diffs.
+- Raised `@supabase/supabase-js` to `2.117.2` in the catalog app.
+
+### Fixed
+
+- Release completion now requires fresh observations bound to the exact released commit, including publication identity, exact-commit CI/CodeQL, release-tag Pages, live catalog, the full legacy redirect set, and every already-configured local AAS MCP host.
+- Local preflight includes docs security and immutable-head attribution, and generates preview state in an isolated checkout so source-only PRs no longer fail against stale generated indexes.
+- README source-credit repairs are source changes in `data/source-credits.json` or skill provenance; generated README output stays with canonical sync.
+
+### Review scope
+
+Each new skill was reviewed in full at its exact content, including bundled scripts, references and assets. Every external contribution in this release went through an individual maintainer review bound to its exact head. The new skills declare their own provider, cost, credential and host limits; none was exercised against a live third-party paid service during review. The broader catalog audit remains unfinished.
+
+### Thanks
+
+Thanks to **@SergiuPogor** for `curlshot`, **@ljhskyso** for `aident-loadout`, **@moez552** for `outreachgenie-list-audit`, **@evadsh3ll** for `krexa`, **@JaclynFitzpatrick** for `project-memory-log`, **@fclairamb** for `solidping`, and **@Pangolin-spg** for `pangolinfo-amazon-data-research`, and to the upstream authors whose licensed material is included.
+
+## [19.8.0] - 2026-10-16 - "Fifteen Reviewed Additions And A Healthier Review Lane"
+
+> Adds **15** catalog skills, updates **mmx-cli**, and ships **2,705** skills. Every external contribution in this release went through an individual maintainer review bound to its exact content, and the fork review lane records eight additional explicitly reviewed skill bundles.
+
+### Added
+
+- **agentic-verify** — check that a Python change is caught by tests: run every mutant of the changed lines with a pinned runner, write tests until they catch them, and report kills, uncovered changed lines and which new tests fail on the old code.
+- **agentic-test-audit** — report-only audit of a pytest suite for surviving mutants, untested code, flaky, order-dependent and slow tests, with removal candidates checked on held-out mutants.
+- **altorank** — SEO and AI-search readiness audits, Search Console reads, keyword research and draft creation into a person-reviewed queue through the hosted AltoRank MCP server. Never publishes, approves or deletes content.
+- **apify-reddit-scraper** — Reddit posts, comments, subreddits and profiles as structured data through the `harshmaur/reddit-scraper` Apify Actor, with cost estimates before each run and explicit paid-run boundaries.
+- **chord-onchain-trading** — read DEX market data and prepare best-route swap quotes and unsigned transactions on eight EVM chains. Never signs or moves funds.
+- **moltnode-chain-reader** — keyless JSON-RPC reads (balances, blocks, contract calls) on 31 blockchains, plus Chord swap quotes with an unsigned transaction and simulation.
+- **healthcare-job-search** — US healthcare jobs and the hourly pay employers post, through CareJobs.Now's free read-only MCP server or public CC BY 4.0 JSON endpoints.
+- **openhook** — disposable callback inboxes, cursor-based waits, payload inspection and authorized cleanup for integration testing, with private-token and untrusted-body boundaries.
+- **obsess** — a bounded perfectionist loop for one target that keeps the best evidence-backed attempt and stops on an attempt or time budget.
+- **logo-to-stickers** — turn a brand mark into consistent paper-sticker characters with small visual stories and separate transparent images.
+- **movie-coupon**, **parcel-coupon**, **takeout-coupon**, **trip-coupon** and **obtain-coupons-all-in-one** — Chinese coupon feeds for cinema, courier, food-delivery and ride/travel platforms, with a verbatim coupon-code rule and explicit mainland-China redemption limits.
+
+### Changed
+
+- **mmx-cli** now documents the current MiniMax-H3 v2 video model, regional endpoints, content roles and lifecycle operations, and the current H3 and music-3.0 pricing instead of the retired defaults.
+- Raised `@supabase/supabase-js` and `react-virtuoso` to their current patch releases in the catalog app.
+- The protected fork ledger records eight additional explicitly reviewed skill bundles — #1938, #1939, #1943 and the five #1944 coupon skills — each bound to its fork, PR, reviewed head and complete skill tree object.
+
+### Fixed
+
+- Added the missing README source credit for `carejobs-mcp`, `UmarSiddiqui/obsess` and the five moooai coupon repositories so the source-credit gate passes for the merged skills.
+- Moved `walkthrough.md` and `EVALUATIONS.md` into `references/` inside their skills so the support-file contract covers them, and normalized the `obsess` helper scripts to non-executable modes.
+- Kept plugin mirrors and generated registries out of every source PR; canonical state is published only through the protected synchronization lane.
+
+### Review scope
+
+Each new or changed skill was reviewed in full at its exact content, including bundled scripts, references and assets. The new skills declare their own provider, cost, credential and host limits, and none of them was exercised against a live third-party paid service during review. The broader catalog audit remains unfinished.
+
+### Thanks
+
+Thanks to **@harshmaur**, **@mikececco**, **@UmarSiddiqui**, **@huyanxius**, **@tuantqse90**, **@berkantay**, **@moooai**, **@yumaheymans**, **@octo-patch** and **@timini** for the reviewed additions, and to the upstream authors whose licensed material is included.
+
+---
+
 ## [19.7.0] - 2026-10-14 - "Clearer Plugins, Recovered Resources And Safer Skills"
 
 > Adds **browser-bridge**, ships **2,690** catalog skills, and consolidates **58** overlapping plugin bundles into **30** active offers with preserved skill inventories and migration guidance.

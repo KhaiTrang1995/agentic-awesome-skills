@@ -53,6 +53,10 @@ client = ImageAnalysisClient(
 )
 ```
 
+## Data and inference boundary
+
+Calls disclose supplied images or URLs to Azure. Confirm rights and privacy scope, region, service availability and current supported features. OCR/captions can be wrong; people detection does not identify people or establish age, identity, consent or sensitive traits. Review output before consequential use and avoid logging private OCR text.
+
 ## Analyze Image from URL
 
 ```python
@@ -212,7 +216,8 @@ async def analyze_image():
             image_url=image_url,
             visual_features=[VisualFeatures.CAPTION]
         )
-        print(result.caption.text)
+        if result.caption:
+            print(result.caption.text)
 ```
 
 ## Visual Features
@@ -260,7 +265,7 @@ except HttpResponseError as e:
 7. **Cache results** when analyzing the same image multiple times
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to extract text, captions or other image analysis results from authorized images.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

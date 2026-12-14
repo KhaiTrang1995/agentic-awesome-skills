@@ -1,5 +1,7 @@
 # Tuning Custom SQL Monitors
 
+> Modified during local review: detection-signal, evidence and apply-verification constraints clarified; upstream attribution retained.
+
 This reference covers type-specific tuning guidance for custom SQL monitors (custom rules).
 Read this file after determining the monitor type in Phase 1.5.
 
@@ -37,13 +39,14 @@ data quality.
 operations produce 1-3 rows that match the condition (e.g., stale records, delayed updates),
 recommend raising the threshold to a reasonable floor based on observed values.
 
-**Examples:**
+**Examples:** Compare these two separate YAML documents. Apply only the reviewed version.
 ```yaml
 # Before: fires on any bad row
 alert_conditions:
   - operator: GT
     threshold_value: 0
 
+---
 # After: tolerates up to 5 (based on observed noise floor of 1-3)
 alert_conditions:
   - operator: GT
@@ -63,6 +66,8 @@ When the SQL itself contributes to noise, recommend targeted modifications:
 - Certain dimensions or categories are known-noisy and should be excluded
 - NULL handling is missing and causes spurious results
 - The query could benefit from a more targeted WHERE clause
+
+Validate time zones, timestamp/date casts, NULL behavior and late-arrival windows against the warehouse and business definition. A narrower WHERE condition can hide genuine historical defects.
 
 **NEVER** rewrite the full SQL without showing a diff. Present the original query and the proposed
 change side by side so the user can review exactly what changed.

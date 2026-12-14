@@ -16,15 +16,43 @@ describe('Documentation', () => {
   it('lists and filters guides, then opens the original Markdown', async () => {
     open();
     const nav = within(screen.getByRole('navigation', { name: 'Documentation' }));
-    expect(nav.getAllByRole('link')).toHaveLength(docs.length + 1);
+    expect(nav.getAllByRole('link')).toHaveLength(docs.length);
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Codex' } });
     const results = within(await screen.findByRole('region', { name: 'Search results' }));
     expect(results.getByRole('link', { name: /Codex CLI/ })).toBeInTheDocument();
     expect(results.getAllByRole('link').length).toBeGreaterThan(1);
-    fireEvent.click(screen.getByRole('link', { name: /Start with your first skill stack/ }));
+    fireEvent.click(screen.getAllByRole('link', { name: /^Getting started$/i })[0]);
     expect(await screen.findByRole('heading', { name: 'Getting Started with AAS Core' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'AAS Core guide' })).toHaveAttribute('href', '/docs/aas-core/');
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toContain('/docs/getting-started/');
+    const description = docs.find((doc) => doc.slug === 'getting-started')?.description;
+    expect(document.querySelector('meta[name="description"]')).toHaveAttribute('content', description);
+    expect(document.querySelector('meta[property="og:description"]')).toHaveAttribute('content', description);
+    expect(document.querySelector('script[type="application/ld+json"]')?.textContent).toContain(description);
+  });
+
+  it('opens the ChatGPT guide at the first section and renders all three paths and the example', async () => {
+    const anchor = 'using-aas-core-in-chatgpt';
+    const path = '/docs/aas-core/';
+    open(`${path}#${anchor}`);
+
+    const article = within(screen.getByRole('article'));
+    const section = await article.findByRole('heading', { name: 'Using AAS Core in ChatGPT', level: 2 });
+    expect(section).toHaveAttribute('id', anchor);
+    expect(article.getAllByRole('heading', { level: 2 })[0]).toBe(section);
+    const outline = within(screen.getByRole('navigation', { name: 'On this page' }));
+    expect(outline.getAllByRole('link')[0]).toHaveAttribute('href', `${path}#${anchor}`);
+
+    for (const name of [
+      'Find and use a skill in the conversation',
+      'Prepare a stack for Codex or Claude',
+      'Check an existing selection',
+      'End-to-end example',
+    ]) {
+      expect(article.getByRole('heading', { name, level: 3 })).toBeVisible();
+    }
+    expect(article.getByText(/Use AAS Core to find a skill for adding a FastAPI health endpoint/)).toBeVisible();
+    expect(article.getByText(/Installing skills, running local scripts, and applying changes to your repository happen locally/)).toBeVisible();
   });
 
   it('searches body content with all terms and returns the matching excerpt', () => {

@@ -1,11 +1,11 @@
-import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
+import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { useParams, useLocation, Link } from 'react-router';
 import { SkillStarButton } from '../components/SkillStarButton';
 import { Icon } from '../components/ui/Icon';
 import { useSkills } from '../context/SkillContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useSkillShortlist } from '../hooks/useSkillShortlist';
-import { buildSkillFallbackMeta, buildSkillMeta, selectTopSkills, toIndexableRoutePath } from '../utils/seo';
+import { buildSkillFallbackMeta, buildSkillNotFoundMeta, buildSkillMeta, toIndexableRoutePath } from '../utils/seo';
 import { getSkillMarkdownCandidateUrls } from '../utils/publicAssetUrls';
 import { getRelatedSeoLandingPagesForSkill } from '../data/seoLandingPages';
 import { getSkillHeadings, remarkSkillHeadings, skillMarkdownUrl } from '../utils/skillMarkdown';
@@ -13,7 +13,7 @@ import { catalogVersion, skillBundleUrl } from '../utils/catalogRelease';
 import { catalogNavigationState, catalogReturnTo } from '../utils/catalogNavigation';
 import { SkillRequirements } from '../components/SkillRequirements';
 import remarkGfm from 'remark-gfm';
-import rehypeHighlight from 'rehype-highlight';
+import { rehypeBoundedHighlight } from '../utils/rehypeBoundedHighlight';
 
 // Lazy load heavy markdown component
 const Markdown = lazy(() => import('react-markdown'));
@@ -89,42 +89,35 @@ export function SkillDetail(): React.ReactElement {
   const { id } = useParams<RouteParams>();
   const location = useLocation();
   const backToCatalog = catalogReturnTo(location.state);
-  const { skills, stars, loading: contextLoading } = useSkills();
+  const { skills, stars, loading: contextLoading, error: catalogError, refreshSkills } = useSkills();
   const [content, setContent] = useState('');
   const [contentLoading, setContentLoading] = useState(true);
   const [copied, setCopied] = useState(false);
   const [copiedFull, setCopiedFull] = useState(false);
+  const copyTimers = useRef<Partial<Record<'prompt' | 'full', ReturnType<typeof setTimeout>>>>({});
+  const mounted = useRef(false);
   const [copyError, setCopyError] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [customContext, setCustomContext] = useState('');
   const [retryToken, setRetryToken] = useState(0);
   const skill = useMemo(() => skills.find(s => s.id === id), [skills, id]);
-  const { ids: shortlistIds, toggle: toggleShortlist } = useSkillShortlist();
-
-  const topPrioritySkills = useMemo(() => selectTopSkills(skills), [skills]);
-  const topPrioritySkillSet = useMemo(() => new Set(topPrioritySkills.map(topSkill => topSkill.id)), [topPrioritySkills]);
+  const { ids: shortlistIds, toggle: toggleShortlist, saveError } = useSkillShortlist();
 
   const canonicalPath = useMemo(() => {
     const safeId = id ? id : 'skill';
     return `/skill/${encodeURIComponent(safeId)}`;
   }, [id]);
 
-  const isPriority = useMemo(() => {
-    if (!skill) {
-      return false;
-    }
-
-    return topPrioritySkillSet.has(skill.id);
-  }, [skill, topPrioritySkillSet]);
-
   usePageMeta(
     useMemo(() => {
       if (!skill) {
-        return buildSkillFallbackMeta(id || 'skill');
+        return !contextLoading && !catalogError
+          ? buildSkillNotFoundMeta(id || 'skill')
+          : buildSkillFallbackMeta(id || 'skill');
       }
 
-      return buildSkillMeta(skill, isPriority, canonicalPath);
-    }, [id, skill, isPriority, canonicalPath])
+      return buildSkillMeta(skill, canonicalPath);
+    }, [id, skill, canonicalPath, contextLoading, catalogError])
   );
 
   const communityCount = useMemo(() => (id ? stars[id] || 0 : 0), [stars, id]);
@@ -202,16 +195,37 @@ export function SkillDetail(): React.ReactElement {
     return () => { active = false; };
   }, [skill, contextLoading, retryToken]);
 
-  const copyText = async (text: string, markCopied: (value: boolean) => void) => {
+  useEffect(() => {
+    const timers = copyTimers.current;
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      clearTimeout(timers.prompt);
+      clearTimeout(timers.full);
+    };
+  }, []);
+
+  const copyText = async (text: string, markCopied: (value: boolean) => void, kind: 'prompt' | 'full') => {
     setCopyError('');
     markCopied(false);
     try {
       await navigator.clipboard.writeText(text);
-      markCopied(true);
-      setTimeout(() => markCopied(false), 2000);
     } catch {
-      setCopyError('Clipboard unavailable. Select and copy the text directly from this page.');
+      if (mounted.current) {
+        setCopyError('Clipboard unavailable. Select and copy the text directly from this page.');
+      }
+      return;
     }
+
+    if (!mounted.current) return;
+
+    const timers = copyTimers.current;
+    clearTimeout(timers[kind]);
+    markCopied(true);
+    timers[kind] = setTimeout(() => {
+      delete timers[kind];
+      if (mounted.current) markCopied(false);
+    }, 2000);
   };
 
   const copyToClipboard = () => {
@@ -222,11 +236,11 @@ export function SkillDetail(): React.ReactElement {
       ? `${basePrompt}\n\nContext:\n${customContext}`
       : basePrompt;
 
-    void copyText(finalPrompt, setCopied);
+    void copyText(finalPrompt, setCopied, 'prompt');
   };
 
   const copyFullToClipboard = () => {
-    void copyText(content, setCopiedFull);
+    void copyText(content, setCopiedFull, 'full');
   };
 
   if (!contextLoading && !skill) {
@@ -235,7 +249,12 @@ export function SkillDetail(): React.ReactElement {
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.12),transparent_52%)] dark:bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.22),transparent_55%)]" />
         <div className="relative">
           <h2 className="mb-2 text-xl font-bold text-slate-900 dark:text-slate-100">Error Loading Skill</h2>
-          <p className="text-slate-600 dark:text-slate-400">Skill not found in registry.</p>
+          <p className="text-slate-600 dark:text-slate-400">{catalogError ? 'The catalog could not be loaded. Please try again.' : 'Skill not found in registry.'}</p>
+          {catalogError && (
+            <button type="button" onClick={() => void refreshSkills()} className="mt-5 inline-flex rounded-full bg-teal-600 px-4 py-2 text-sm font-semibold text-white">
+              Retry loading catalog
+            </button>
+          )}
           <Link
             to={backToCatalog}
             className="mt-5 inline-flex items-center rounded-full border border-slate-300/80 px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-teal-300 hover:text-teal-600 dark:border-slate-700 dark:text-slate-300 dark:hover:border-teal-500 dark:hover:text-teal-300"
@@ -280,8 +299,6 @@ export function SkillDetail(): React.ReactElement {
   return (
     <div className="skill-detail">
       <div className="skill-detail__hero">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-teal-300/20 blur-3xl dark:bg-teal-500/20" />
-        <div className="pointer-events-none absolute -bottom-24 -left-20 h-56 w-56 rounded-full bg-slate-300/20 blur-3xl dark:bg-slate-600/20" />
 
         <Link
           to={backToCatalog}
@@ -293,8 +310,8 @@ export function SkillDetail(): React.ReactElement {
 
         <div className="skill-detail__summary">
           <div className="flex-1">
-            <div className="mb-2 flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-teal-700 dark:bg-teal-900/50 dark:text-teal-300">
+            <div className="skill-detail__meta">
+              <span className="rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-medium text-teal-700 dark:bg-teal-900/50 dark:text-teal-300">
                 {skill.category}
               </span>
               {skill.source && (
@@ -308,7 +325,7 @@ export function SkillDetail(): React.ReactElement {
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-3">
+            <div className="skill-detail__title">
               <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
                 @{skill.name}
               </h1>
@@ -319,7 +336,7 @@ export function SkillDetail(): React.ReactElement {
             </p>
           </div>
 
-          <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="skill-detail__actions">
             <button
               type="button"
               onClick={() => skill && toggleShortlist(skill.id)}
@@ -350,9 +367,10 @@ export function SkillDetail(): React.ReactElement {
           </div>
         </div>
 
+        {saveError && <p role="alert">{saveError}</p>}
         <div className="skill-detail__install-and-context">
           <div className="mb-4 border border-slate-300 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-900">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Canonical skill ID
             </p>
             <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
@@ -399,7 +417,7 @@ export function SkillDetail(): React.ReactElement {
         <article className="skill-detail__article">
           {frontmatterRows.length > 0 && (
             <div className="mb-6">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              <p className="mb-2 text-xs font-medium text-slate-500 dark:text-slate-400">
                 Skill Metadata
               </p>
               <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
@@ -437,7 +455,7 @@ export function SkillDetail(): React.ReactElement {
             <Suspense fallback={<div className="h-24 animate-pulse rounded-lg bg-slate-100 dark:bg-slate-800"></div>}>
               <Markdown
                 remarkPlugins={[remarkGfm, remarkSkillHeadings]}
-                rehypePlugins={[rehypeHighlight]}
+                rehypePlugins={[rehypeBoundedHighlight]}
                 urlTransform={(url, key) => skillMarkdownUrl(url, key, skill.path, window.location.href)}
               >
                 {markdownBody}

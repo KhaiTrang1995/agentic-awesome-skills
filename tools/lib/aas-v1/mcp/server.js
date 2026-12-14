@@ -1,12 +1,11 @@
 "use strict";
 
-const fs = require("node:fs");
 const path = require("node:path");
 const core = require("..");
 const { validateManifest } = require("../stack");
 const { sanitizeValidationDetails } = require("../schema-validator");
-const { listSkillFiles, readSkillFile } = require("../skill-files");
-const { normalizeSearchInput } = require("../search");
+const { MAX_READ_BYTES, listSkillFiles, readSkillFile, readSkillFileBytes } = require("../skill-files");
+const { normalizeSearchInput, validateSearchCursor, validationError, skillAvailability } = require("../search");
 
 const TOOL_NAMES = Object.freeze([
   "search_skills",
@@ -28,6 +27,7 @@ const TRACED_TOOL_NAMES = new Set([
 ]);
 const MAX_TRACE_CALLS = 512;
 const MAX_SESSION_MANIFESTS = 128;
+const SEARCH_FILTER_KEYS = ["matchMode", "relatedTopics", "requiredTerms", "categories", "tags", "availableOnly"];
 const DIMENSION_IDS = Object.freeze([
   "architecture-runtime",
   "languages-frameworks",
@@ -209,8 +209,10 @@ const READ_ONLY_TOOL_ANNOTATIONS = Object.freeze({
   openWorldHint: false,
 });
 
+const TOPIC_DISCOVERY_GUIDANCE = "For requests about any domain, technology, or outcome, use topic mode even when the user does not ask for all skills. Translate indirect or non-English phrasing into a short English topic and add established aliases, ecosystem or platform names, core tools, and subtopics as relatedTopics. Each topic result includes matchedFields (metadata, headings, body, repeated): matches in metadata, headings, or repeated body occurrences indicate substantial coverage even when the short description is general; inspect doubtful body-only matches with get_skill before deciding. For a topic inventory or a request for all skills, keep the same query and filters, follow nextCursor until null, and verify totalMatches and catalog identity. If any pages are unavailable, report partial coverage.";
+
 const AGENT_SELECTION_CONTRACT = [
-  "At the start of the session, explicitly offer the user an optional guided intake: explain that you can ask a few short questions to understand what they want to accomplish, and explicitly tell them they may skip the questions and let you work autonomously.",
+  "When the user requests stack composition, explicitly offer the user an optional guided intake: explain that you can ask a few short questions to understand what they want to accomplish, and explicitly tell them they may skip the questions and let you work autonomously.",
   "If the user explicitly asks you to work autonomously, skip the guided questions and begin the normal project inspection; do not ask the introductory questions again.",
   "If the user accepts the guided intake, ask the short canonical questions: what outcome they want, whether they are starting from scratch, adding a feature, or fixing a problem, which languages or frameworks they use or prefer, which important constraints apply, and how they will recognize success.",
   "After the canonical questions, you may ask additional focused questions only when the answers and project evidence leave a material ambiguity; explain briefly why each extra question matters, avoid asking for facts already available from the project, and stop once you have enough context.",
@@ -227,7 +229,7 @@ const AGENT_SELECTION_CONTRACT = [
 const TOOL_DEFINITIONS = Object.freeze([
   {
     name: "search_skills",
-    description: "Retrieve matching skills from the verified local AAS catalog in stable catalog order, without relevance scores, ranking, recommendations, or local-state changes. Search one project capability at a time and paginate or refine until plausible candidates are found. matchMode any preserves broad token/ID-prefix retrieval; all requires every whitespace-separated normalized query term. requiredTerms always requires each supplied token. Caller-supplied categories match any normalized category; tags require every tag. Omit filters and query to reach the complete catalog. Results explain matched terms without choosing skills.",
+    description: "Retrieve matching skills from the verified local AAS catalog in stable catalog order, without relevance scores, ranking, recommendations, or local-state changes. Search one project capability at a time and paginate or refine until plausible candidates are found. matchMode any preserves broad token/ID-prefix retrieval; all requires every whitespace-separated normalized query term. Topic mode searches metadata and SKILL.md text for the query or any relatedTopics alternative. Use short phrases whose neighboring words appear together. In topic mode, use query: \"security\", relatedTopics: [\"tool poisoning\", \"prompt injection\"], and requiredTerms: [\"mcp\"] to require MCP and match any of those three topics. Set availableOnly: true to return only endpoint-readable skills. Caller-supplied categories match any normalized category; tags require every tag. Omit filters and query with matchMode any to reach the complete catalog. " + TOPIC_DISCOVERY_GUIDANCE,
     annotations: READ_ONLY_TOOL_ANNOTATIONS,
     inputSchema: {
       type: "object",
@@ -236,7 +238,9 @@ const TOOL_DEFINITIONS = Object.freeze([
         query: { type: "string", maxLength: 256 },
         cursor: { type: "integer", minimum: 0 },
         limit: { type: "integer", minimum: 1, maximum: 50 },
-        matchMode: { type: "string", enum: ["any", "all"], default: "any" },
+        matchMode: { type: "string", enum: ["any", "all", "topic"], default: "any" },
+        availableOnly: { type: "boolean", default: false },
+        relatedTopics: { type: "array", maxItems: 16, items: { type: "string", minLength: 1, maxLength: 64 } },
         requiredTerms: { type: "array", maxItems: 16, items: { type: "string", minLength: 1, maxLength: 64 } },
         categories: { type: "array", maxItems: 16, items: { type: "string", minLength: 1, maxLength: 64 } },
         tags: { type: "array", maxItems: 16, items: { type: "string", minLength: 1, maxLength: 64 } },
@@ -378,16 +382,13 @@ function isPlainObject(value) {
   return prototype === Object.prototype || prototype === null;
 }
 
-function assertExactKeys(value, keys) {
+function assertExactKeys(value, keys, field = "arguments") {
   if (!isPlainObject(value)) {
-    const error = new Error("invalid arguments");
-    error.code = "AAS_MCP_ARGUMENTS_INVALID";
-    throw error;
+    throw validationError("AAS_MCP_ARGUMENTS_INVALID", field, "type", "object", "Pass tool arguments as an object.");
   }
   if (Object.keys(value).some((key) => !keys.includes(key))) {
-    const error = new Error("unknown argument");
-    error.code = "AAS_MCP_ARGUMENT_UNKNOWN";
-    throw error;
+    throw validationError("AAS_MCP_ARGUMENT_UNKNOWN", field, "additionalProperties", false,
+      "Remove fields that are absent from the tool schema returned by tools/list.");
   }
 }
 
@@ -405,14 +406,26 @@ function versionFields(catalog) {
   };
 }
 
-function structuredError(catalog, code, category = "invalidInput", details = {}) {
+function errorContext(error) {
+  const details = sanitizeValidationDetails(error?.details);
+  const nextStep = error?.nextStep ?? (error?.category === "invalidInput" && details.issues
+    ? "Correct the fields listed in details.issues using the tool schema and retry."
+    : undefined);
+  return {
+    details,
+    ...(error?.availability ? { availability: error.availability } : {}),
+    ...(typeof nextStep === "string" ? { nextStep } : {}),
+  };
+}
+
+function structuredError(catalog, code, category = "invalidInput", details = {}, context = {}) {
   return {
     ok: false,
     status: "error",
     ...versionFields(catalog),
     code,
     category,
-    details: sanitizeValidationDetails(details),
+    ...errorContext({ ...context, category, details }),
   };
 }
 
@@ -430,37 +443,21 @@ function readUntrustedContent(skill, root) {
     || !Number.isSafeInteger(ref.length) || ref.offset < 0 || ref.length < 1) {
     return { authority: "untrusted", available: false, text: null };
   }
-  const base = fs.realpathSync(path.resolve(root));
-  const candidate = path.resolve(base, ...ref.assetPath.split("/"));
-  if (candidate !== base && !candidate.startsWith(`${base}${path.sep}`)) {
-    const error = new Error("content path escaped package root");
-    error.code = "AAS_MCP_CONTENT_PATH_INVALID";
-    throw error;
+  let buffer;
+  try {
+    buffer = readSkillFileBytes(root, ref.assetPath, MAX_READ_BYTES, ref);
+  } catch (error) {
+    contentError(error.code === "AAS_SKILL_FILE_PATH_INVALID" ? "AAS_MCP_CONTENT_PATH_INVALID" : "AAS_MCP_CONTENT_FILE_INVALID");
   }
-  const stat = fs.lstatSync(candidate);
-  if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink !== 1 || ref.offset + ref.length > stat.size || ref.length > 1024 * 1024) {
-    const error = new Error("content file is unsafe");
-    error.code = "AAS_MCP_CONTENT_FILE_INVALID";
-    throw error;
-  }
-  const file = fs.realpathSync(candidate);
-  if (file !== base && !file.startsWith(`${base}${path.sep}`)) {
-    const error = new Error("content resolved outside package root");
-    error.code = "AAS_MCP_CONTENT_PATH_INVALID";
-    throw error;
-  }
-  const fd = fs.openSync(file, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  if (core.sha256(buffer) !== ref.sha256) contentError("AAS_MCP_CONTENT_DIGEST_MISMATCH");
   let line;
   try {
-    const buffer = Buffer.alloc(ref.length);
-    const bytesRead = fs.readSync(fd, buffer, 0, buffer.length, ref.offset);
-    if (bytesRead !== buffer.length || core.sha256(buffer) !== ref.sha256) throw inputError("AAS_MCP_CONTENT_DIGEST_MISMATCH");
-    line = JSON.parse(buffer.toString("utf8"));
-  } finally {
-    fs.closeSync(fd);
+    line = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(buffer));
+  } catch {
+    contentError("AAS_MCP_CONTENT_RECORD_INVALID");
   }
-  if (!line || line.id !== skill.id || typeof line.text !== "string" || core.sha256(Buffer.from(line.text)) !== line.sha256) {
-    inputError("AAS_MCP_CONTENT_RECORD_INVALID");
+  if (!line || line.id !== skill.id || typeof line.text !== "string" || core.sha256(line.text) !== line.sha256) {
+    contentError("AAS_MCP_CONTENT_RECORD_INVALID");
   }
   return {
     authority: "untrusted",
@@ -483,6 +480,7 @@ function skillPayload(catalog, skill, root, includeContent = false) {
       tags: skill.tags,
       triggers: skill.triggers,
     },
+    availability: skillAvailability(true),
     untrustedContent: includeContent
       ? readUntrustedContent(skill, root)
       : {
@@ -493,8 +491,9 @@ function skillPayload(catalog, skill, root, includeContent = false) {
   };
 }
 
-function inputError(code) {
+function contentError(code) {
   const error = new Error(code);
+  error.category = "integrity";
   error.code = code;
   throw error;
 }
@@ -540,18 +539,15 @@ function traceInputFor(name, args) {
   if (name === "search_skills") {
     try { normalizeSearchInput(args); }
     catch { return { inputValid: false }; }
-    if ((args.query !== undefined && typeof args.query !== "string")
-      || (typeof args.query === "string" && [...args.query].length > 256)
-      || (args.cursor !== undefined && (!Number.isInteger(args.cursor) || args.cursor < 0))
-      || (args.limit !== undefined && (!Number.isInteger(args.limit) || args.limit < 1 || args.limit > 50))) {
+    if (args.cursor !== undefined && (!Number.isInteger(args.cursor) || args.cursor < 0)) {
       return { inputValid: false };
     }
     return {
       query: args.query || "",
       cursor: args.cursor ?? 0,
       limit: args.limit ?? 20,
-      ...Object.fromEntries(["matchMode", "requiredTerms", "categories", "tags"]
-        .filter((key) => args[key] !== undefined).map((key) => [key, args[key]])),
+      ...Object.fromEntries(SEARCH_FILTER_KEYS.filter((key) => args[key] !== undefined)
+        .map((key) => [key, Array.isArray(args[key]) ? [...args[key]] : args[key]])),
     };
   }
   if (name === "get_skill") {
@@ -613,10 +609,85 @@ function traceOutputFor(name, payload) {
   return { ok: true };
 }
 
+function traceAttemptKey(tool, input) {
+  return safeCanonicalDigest({ tool, input }) || `invalid:${tool}`;
+}
+
+function invalidSessionState() {
+  const error = new Error("Invalid MCP session snapshot");
+  error.code = "AAS_MCP_SESSION_STATE_INVALID";
+  return error;
+}
+
+function readStateMap(entries, maximum, validValue) {
+  if (!Array.isArray(entries) || entries.length > maximum) throw invalidSessionState();
+  const map = new Map();
+  for (const entry of entries) {
+    if (!Array.isArray(entry) || entry.length !== 2 || typeof entry[0] !== "string"
+      || map.has(entry[0]) || !validValue(entry[1], entry[0])) throw invalidSessionState();
+    map.set(...entry);
+  }
+  return map;
+}
+
+function validTraceInput(tool, input) {
+  if (!isPlainObject(input)) return false;
+  if (input.inputValid === false) return Object.keys(input).length === 1;
+  if (tool === "inspect_stack") {
+    return Object.keys(input).length === 1 && typeof input.manifestDigest === "string"
+      && new RegExp(DIGEST_SCHEMA.pattern).test(input.manifestDigest);
+  }
+  return core.canonicalJson(traceInputFor(tool, input)) === core.canonicalJson(input);
+}
+
+function validTraceOutput(tool, output) {
+  if (!isPlainObject(output)) return false;
+  if (output.ok === false) {
+    return Object.keys(output).length === 3 && typeof output.code === "string" && typeof output.category === "string";
+  }
+  if (output.ok !== true) return false;
+  const ids = (value) => Array.isArray(value) && value.every((id) => typeof id === "string");
+  const count = (value) => Number.isSafeInteger(value) && value >= 0;
+  if (tool === "search_skills") {
+    return Object.keys(output).length === 4 && ids(output.returnedSkillIds) && count(output.totalMatches)
+      && (output.nextCursor === null || count(output.nextCursor));
+  }
+  if (tool === "get_skill") return Object.keys(output).length === 2 && typeof output.openedSkillId === "string";
+  return ids(output.selectedSkillIds) && typeof output.manifestDigest === "string"
+    && new RegExp(DIGEST_SCHEMA.pattern).test(output.manifestDigest)
+    && (tool === "compose_stack" ? Object.keys(output).length === 3
+      : Object.keys(output).length === 4 && output.status === "valid");
+}
+
+function validateTraceState(state) {
+  const attempts = new Map();
+  const failures = new Map();
+  for (const [index, call] of state.selectionTrace.entries()) {
+    const sequence = index + 1;
+    const observation = state.runtimeObservations[index];
+    if (!isPlainObject(call) || call.sequence !== sequence || !TRACED_TOOL_NAMES.has(call.tool)
+      || Object.keys(call).length !== (call.retryOf === undefined ? 7 : 8)
+      || !validTraceInput(call.tool, call.input) || !validTraceOutput(call.tool, call.output)
+      || call.canonicalInputBytes !== Buffer.byteLength(core.canonicalJson(call.input))
+      || call.canonicalOutputBytes !== Buffer.byteLength(core.canonicalJson(call.output))
+      || !isPlainObject(observation) || Object.keys(observation).length !== 2 || observation.sequence !== sequence
+      || !Number.isInteger(observation.durationMicros) || observation.durationMicros < 0) throw invalidSessionState();
+
+    const key = traceAttemptKey(call.tool, call.input);
+    const attempt = (attempts.get(key) || 0) + 1;
+    if (call.attempt !== attempt || call.retryOf !== failures.get(key)) throw invalidSessionState();
+    attempts.set(key, attempt);
+    if (call.output.ok) failures.delete(key);
+    else failures.set(key, sequence);
+  }
+  return { attempts, failures };
+}
+
 class McpServer {
   constructor(options = {}) {
     this.root = options.root || path.resolve(__dirname, "../../../..");
-    this.catalog = options.catalog || core.loadBundledCatalog({ root: this.root });
+    this.catalog = options.catalog || core.loadBundledCatalog({ lockSkillIds: true, root: this.root });
+    this.topicLookup = options.topicLookup;
     this.catalogResolver = options.catalogResolver || (async (digest) => (digest === this.catalog.digest ? this.catalog : null));
     this.initializeAccepted = false;
     this.initialized = false;
@@ -630,6 +701,67 @@ class McpServer {
     this.monotonicNow = options.monotonicNow || (() => process.hrtime.bigint());
   }
 
+  exportState() {
+    return JSON.parse(core.canonicalJson({
+      schemaVersion: 1,
+      initializeAccepted: this.initializeAccepted,
+      initialized: this.initialized,
+      clientInfo: this.clientInfo,
+      selectionTrace: this.selectionTrace,
+      runtimeObservations: this.runtimeObservations,
+      traceAttempts: [...this.traceAttempts],
+      traceLastFailure: [...this.traceLastFailure],
+      traceOverflow: this.traceOverflow,
+      manifestSessions: [...this.manifestSessions],
+    }));
+  }
+
+  restoreState(snapshot) {
+    if (!isPlainObject(snapshot) || snapshot.schemaVersion !== 1
+      || Object.keys(snapshot).length !== 10
+      || typeof snapshot.initializeAccepted !== "boolean" || typeof snapshot.initialized !== "boolean"
+      || typeof snapshot.traceOverflow !== "boolean" || (snapshot.initialized && !snapshot.initializeAccepted)
+      || !Array.isArray(snapshot.selectionTrace) || snapshot.selectionTrace.length > MAX_TRACE_CALLS
+      || !Array.isArray(snapshot.runtimeObservations) || snapshot.runtimeObservations.length !== snapshot.selectionTrace.length
+      || (snapshot.traceOverflow && snapshot.selectionTrace.length !== MAX_TRACE_CALLS)
+      || !Array.isArray(snapshot.traceAttempts) || snapshot.traceAttempts.length > MAX_TRACE_CALLS
+      || !Array.isArray(snapshot.traceLastFailure) || snapshot.traceLastFailure.length > MAX_TRACE_CALLS
+      || !Array.isArray(snapshot.manifestSessions) || snapshot.manifestSessions.length > MAX_SESSION_MANIFESTS) {
+      throw invalidSessionState();
+    }
+    let state;
+    try {
+      state = JSON.parse(core.canonicalJson(snapshot));
+    } catch {
+      throw invalidSessionState();
+    }
+    if (state.clientInfo !== null && (!safeClientInfo(state.clientInfo)
+      || Object.keys(state.clientInfo).length !== 2 || !state.initializeAccepted)) throw invalidSessionState();
+    if (!state.initialized && (state.selectionTrace.length || state.manifestSessions.length)) throw invalidSessionState();
+
+    const { attempts, failures } = validateTraceState(state);
+    const traceAttempts = readStateMap(state.traceAttempts, attempts.size, (value, key) => attempts.get(key) === value);
+    const traceLastFailure = readStateMap(state.traceLastFailure, failures.size, (value, key) => failures.get(key) === value);
+    if (traceAttempts.size !== attempts.size || traceLastFailure.size !== failures.size) throw invalidSessionState();
+    const manifestSessions = readStateMap(state.manifestSessions, MAX_SESSION_MANIFESTS, (session, digest) => {
+      if (!isPlainObject(session) || Object.keys(session).length !== 2 || typeof session.inspected !== "boolean") return false;
+      const validation = validateManifest(session.manifest);
+      return validation.ok && validation.manifestDigest === digest;
+    });
+
+    Object.assign(this, {
+      initializeAccepted: state.initializeAccepted,
+      initialized: state.initialized,
+      clientInfo: state.clientInfo,
+      selectionTrace: state.selectionTrace,
+      runtimeObservations: state.runtimeObservations,
+      traceAttempts,
+      traceLastFailure,
+      traceOverflow: state.traceOverflow,
+      manifestSessions,
+    });
+  }
+
   recordTrace(name, args, payload, startedAt) {
     if (!TRACED_TOOL_NAMES.has(name)) return;
     if (this.selectionTrace.length >= MAX_TRACE_CALLS) {
@@ -638,7 +770,7 @@ class McpServer {
     }
     const input = traceInputFor(name, args);
     const output = traceOutputFor(name, payload);
-    const attemptKey = safeCanonicalDigest({ tool: name, input }) || `invalid:${name}`;
+    const attemptKey = traceAttemptKey(name, input);
     const attempt = (this.traceAttempts.get(attemptKey) || 0) + 1;
     this.traceAttempts.set(attemptKey, attempt);
     const sequence = this.selectionTrace.length + 1;
@@ -736,7 +868,7 @@ class McpServer {
       protocolVersion: core.protocolVersion,
       capabilities: { tools: {}, resources: {} },
       serverInfo: { name: "agentic-awesome-skills", version: core.coreVersion },
-      instructions: `Local read-only AAS catalog. ${AGENT_SELECTION_CONTRACT} Core verifies and preserves the agent-owned selection without ranking or metadata policy; it does not judge semantic coverage or choose IDs for you.`,
+      instructions: `Local read-only AAS catalog. ${AGENT_SELECTION_CONTRACT} ${TOPIC_DISCOVERY_GUIDANCE} Core verifies and preserves the agent-owned selection without ranking or metadata policy; it does not judge semantic coverage or choose IDs for you.`,
       _meta: versionFields(this.catalog),
     });
   }
@@ -749,23 +881,30 @@ class McpServer {
     if (!TOOL_NAMES.includes(name)) return this.rpcError(request.id, -32602, "Unknown tool");
     const startedAt = this.monotonicNow();
     try {
-      assertExactKeys(request.params, ["name", "arguments", "_meta"]);
+      assertExactKeys(request.params, ["name", "arguments", "_meta"], "input");
       if (request.params._meta !== undefined && !isPlainObject(request.params._meta)) {
-        inputError("AAS_MCP_META_INVALID");
+        throw validationError("AAS_MCP_META_INVALID", "_meta", "type", "object", "Omit _meta or pass it as an object.");
       }
       let payload;
       if (name === "search_skills") {
-        assertExactKeys(args, ["query", "cursor", "limit", "matchMode", "requiredTerms", "categories", "tags"]);
-        if (typeof args.query === "string" && [...args.query].length > 256) inputError("AAS_INPUT_QUERY_INVALID");
+        assertExactKeys(args, ["query", "cursor", "limit", ...SEARCH_FILTER_KEYS]);
+        let postings;
+        if (args.matchMode === "topic" && this.topicLookup) {
+          validateSearchCursor(this.catalog, args.cursor);
+          const { lookupTerms } = normalizeSearchInput(args);
+          postings = await this.topicLookup(lookupTerms);
+        }
         payload = {
           ok: true,
           status: "complete",
           ...versionFields(this.catalog),
-          ...core.searchSkills(this.catalog, args),
+          ...core.searchSkills(this.catalog, args, postings),
         };
       } else if (name === "get_skill") {
         assertExactKeys(args, ["id", "includeContent"]);
-        if (args.includeContent !== undefined && typeof args.includeContent !== "boolean") inputError("AAS_MCP_INCLUDE_CONTENT_INVALID");
+        if (args.includeContent !== undefined && typeof args.includeContent !== "boolean") {
+          throw validationError("AAS_MCP_INCLUDE_CONTENT_INVALID", "includeContent", "type", "boolean", "Set includeContent to true or false.");
+        }
         payload = skillPayload(this.catalog, core.getSkill(this.catalog, args.id), this.root, args.includeContent === true);
       } else if (name === "list_skill_files") {
         assertExactKeys(args, ["id", "cursor", "limit"]);
@@ -810,10 +949,14 @@ class McpServer {
         }
       } else if (name === "export_selection_evidence") {
         assertExactKeys(args, ["manifestDigest", "project", "dimensions", "capabilities"]);
-        if (this.traceOverflow) inputError("AAS_EVIDENCE_TRACE_LIMIT_EXCEEDED");
+        if (this.traceOverflow) {
+          throw validationError("AAS_EVIDENCE_TRACE_LIMIT_EXCEEDED", "processTrace.calls", "maxItems", MAX_TRACE_CALLS,
+            "Start a new session and complete selection within 512 traced calls.");
+        }
         const manifestSession = this.manifestSessions.get(args.manifestDigest);
         if (!manifestSession?.inspected) {
-          inputError("AAS_EVIDENCE_MANIFEST_SESSION_MISSING");
+          throw validationError("AAS_EVIDENCE_MANIFEST_SESSION_MISSING", "manifestDigest", "enum", undefined,
+            "Compose and inspect the manifest in this session, then retry with its digest.");
         }
         const { manifest } = manifestSession;
         const evidence = core.createSelectionEvidence({
@@ -876,7 +1019,7 @@ class McpServer {
     } catch (error) {
       const code = typeof error?.code === "string" ? error.code : "AAS_MCP_TOOL_FAILED";
       const category = typeof error?.category === "string" ? error.category : "invalidInput";
-      const payload = structuredError(this.catalog, code, category, error?.details);
+      const payload = structuredError(this.catalog, code, category, error?.details, error);
       this.recordTrace(name, args, payload, startedAt);
       return this.rpcResult(
         request.id,
@@ -903,6 +1046,8 @@ class McpServer {
     } catch (error) {
       return this.rpcError(request.id, -32602, "Resource unavailable", {
         code: typeof error?.code === "string" ? error.code : "AAS_MCP_RESOURCE_FAILED",
+        ...(error?.category ? { category: error.category } : {}),
+        ...errorContext(error),
       });
     }
   }

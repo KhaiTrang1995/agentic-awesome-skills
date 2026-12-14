@@ -1,0 +1,645 @@
+import { DurableObject } from "cloudflare:workers";
+import { createHash } from "node:crypto";
+import { Buffer } from "node:buffer";
+import { posix } from "node:path";
+import fullCatalog from "./dist/catalog.json";
+import payloads from "./dist/payloads.json";
+import topicShards from "./dist/topic-shards.json";
+import topicShard from "./topic-shard.cjs";
+import virtualFs from "./virtual-fs.cjs";
+import server from "../../tools/lib/aas-v1/mcp/server.js";
+import { durableSessions, productRequest, productTools, withPayload } from "./product.mjs";
+import { pages } from "./public-pages.mjs";
+import view from "./dist/reviewed.json";
+const reviewedIds = new Set(view.ids);
+const discoverySkills = fullCatalog.skills.map(skill => {
+  if (reviewedIds.has(skill.id)) return skill;
+  return {
+    id: skill.id, name: skill.id, category: skill.category,
+    description: "Catalog entry. Bundle content is unavailable on this endpoint.",
+    searchTokens: skill.searchTokens, topicFilterTags: skill.tags, tags: [], triggers: [],
+  };
+});
+const reviewedCatalog = {
+  ...fullCatalog,
+  skills: fullCatalog.skills.filter(skill => reviewedIds.has(skill.id)),
+  discoveryCatalog: { ...fullCatalog, skills: discoverySkills },
+};
+const { McpServer } = server;
+async function lookupTopicPostings(assets, terms) {
+  const shards = new Map();
+  for (const term of terms) {
+    const shard = topicShard(term);
+    if (!shards.has(shard)) shards.set(shard, []);
+    shards.get(shard).push(term);
+  }
+  const postings = new Map();
+  for (const [shard, shardTerms] of shards) {
+    const asset = topicShards[shard];
+    if (!asset) continue;
+    try {
+      const response = await assets.fetch("https://assets.internal/" + asset);
+      if (!response.ok) throw new Error("Missing topic shard");
+      const index = await response.json();
+      for (const term of shardTerms) {
+        if (Object.hasOwn(index, term)) postings.set(term, index[term]);
+      }
+    } catch {
+      const error = new Error("Topic index unavailable");
+      error.code = "AAS_TOPIC_INDEX_UNAVAILABLE";
+      error.category = "unavailable";
+      throw error;
+    }
+  }
+  return postings;
+}
+const MAX_BODY = 262144;
+const json = (v, status = 200, headers = {}) =>
+  new Response(JSON.stringify(v), {
+    status,
+    headers: {
+      "content-type": "application/json",
+      "cache-control": "no-store",
+      ...headers,
+    },
+  });
+const SESSION_TTL_MS = 1200000;
+const MINUTE_MS = 60000;
+const DAY_MS = 86400000;
+const SMOKE_CLIENT = "AAS deployed smoke";
+const CHUNKED_SNAPSHOT = "null";
+const SNAPSHOT_CHARS_PER_CHUNK = 500000;
+
+function rateLimited({ scope, retryable, retryAfterSeconds, retryAt, action, message }) {
+  const nextStep = {
+    wait: "Wait until retryAt, then retry the request.",
+    "open-new-session": "Initialize a new MCP session. If the selection reached its limit, start a new audited selection.",
+    "wait-until-reset": "Wait for the daily quota to reset at 00:00 UTC, then retry.",
+  }[action];
+  return json({ error: message, code: "AAS_RATE_LIMITED", scope, retryable, retryAt, action, nextStep },
+    429, retryAfterSeconds > 0 ? { "retry-after": String(retryAfterSeconds) } : {});
+}
+
+function sessionMissing(expiresAt) {
+  return json(expiresAt === undefined ? {
+    error: "Session not found. Initialize a new session.",
+    code: "AAS_SESSION_NOT_FOUND",
+    reason: "not-found",
+  } : {
+    error: "Session expired. Initialize a new session.",
+    code: "AAS_SESSION_EXPIRED",
+    reason: "ttl-expired",
+    expiresAt: new Date(expiresAt).toISOString(),
+  }, 404);
+}
+
+export async function readBounded(request) {
+  if (Number(request.headers.get("content-length")) > MAX_BODY)
+    throw Error("large");
+  const reader = request.body?.getReader();
+  if (!reader) throw Error("empty");
+  let total = 0;
+  const chunks = [];
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.length;
+      if (total > MAX_BODY) throw Error("large");
+      chunks.push(value);
+    }
+  } catch (e) {
+    await reader.cancel();
+    throw e;
+  }
+  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+}
+export class QuotaGuard extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec(
+      "CREATE TABLE IF NOT EXISTS daily_tools (day INTEGER, tool TEXT, outcome TEXT, code TEXT, calls INTEGER, elapsed_ms INTEGER, PRIMARY KEY(day, tool, outcome, code))",
+    );
+    this.lastPrunedDay = null;
+    this.throttled = new Map();
+    this.lastFlushMinute = null;
+    this.sql.exec(
+      "CREATE TABLE IF NOT EXISTS quota (key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL)",
+    );
+    this.sql.exec("CREATE INDEX IF NOT EXISTS quota_expiry ON quota(expires)");
+  }
+  async fetch(req) {
+    const { ip, initialize, tool, startSelection } = await req.json();
+    const now = Date.now(),
+      day = Math.floor(now / DAY_MS),
+      minute = Math.floor(now / MINUTE_MS);
+    // Coalesce rejections before writing so a throttled client cannot force one SQL write per retry.
+    if (minute !== this.lastFlushMinute) {
+      this.lastFlushMinute = minute;
+      try {
+        for (const [key, count] of this.throttled) {
+          const [bucket, name] = key.split("/");
+          this.sql.exec(
+            "INSERT INTO daily_tools VALUES (?, ?, 'throttled', '429', ?, 0) ON CONFLICT(day, tool, outcome, code) DO UPDATE SET calls=calls+excluded.calls",
+            Number(bucket),
+            name,
+            count,
+          );
+        }
+      } catch {
+        /* Telemetry may be dropped at the free storage limit. */
+      } finally {
+        this.throttled.clear();
+      }
+    }
+    const keys = [
+      [`day:${day}`, 50000, "global-day", (day + 1) * DAY_MS],
+      [`ip:${ip}:${day}`, 2000, "ip-day", (day + 1) * DAY_MS],
+      [`minute:${ip}:${minute}`, 80, "minute", (minute + 1) * MINUTE_MS],
+      ...(initialize || startSelection ? [[`init:${ip}:${minute}`, 5, "init-minute", (minute + 1) * MINUTE_MS]] : []),
+    ];
+    this.sql.exec("DELETE FROM quota WHERE expires < ?", now);
+    for (const [key, max, scope, reset] of keys) {
+      const row = this.sql
+        .exec("SELECT count FROM quota WHERE key=?", key)
+        .toArray()[0];
+      if ((row?.count || 0) >= max) {
+        if (tool) {
+          const key = day + "/" + tool;
+          this.throttled.set(key, (this.throttled.get(key) || 0) + 1);
+        }
+        return rateLimited({
+          scope,
+          retryable: true,
+          retryAfterSeconds: Math.ceil((reset - now) / 1000),
+          retryAt: new Date(reset).toISOString(),
+          action: scope.endsWith("-day") ? "wait-until-reset" : "wait",
+          message: "Request limit reached.",
+        });
+      }
+    }
+    for (const [key, , , reset] of keys)
+      this.sql.exec(
+        "INSERT INTO quota VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1",
+        key,
+        reset,
+      );
+    return new Response(null, { status: 204 });
+  }
+
+  recordTool({ day, tool, outcome, code, elapsedMs }) {
+    if (day !== this.lastPrunedDay) {
+      this.sql.exec("DELETE FROM daily_tools WHERE day < ?", day - 29);
+      this.lastPrunedDay = day;
+    }
+    this.sql.exec(
+      "INSERT INTO daily_tools VALUES (?, ?, ?, ?, 1, ?) ON CONFLICT(day, tool, outcome, code) DO UPDATE SET calls=calls+1, elapsed_ms=elapsed_ms+excluded.elapsed_ms",
+      day,
+      tool,
+      outcome,
+      code,
+      elapsedMs,
+    );
+  }
+}
+export class CoreSession extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec(
+      "CREATE TABLE IF NOT EXISTS session_state (id INTEGER PRIMARY KEY CHECK (id = 1), created INTEGER NOT NULL, expires_at INTEGER NOT NULL, count INTEGER NOT NULL, profile TEXT NOT NULL, product INTEGER NOT NULL, state_json TEXT NOT NULL)",
+    );
+    this.sql.exec("CREATE TABLE IF NOT EXISTS session_state_chunks (position INTEGER PRIMARY KEY, content TEXT NOT NULL)");
+    this.server = null;
+    this.pending = Promise.resolve();
+  }
+
+  // Keep mutations ordered across asset fetches and calls to the audit object.
+  enqueue(run) {
+    const next = this.pending.then(run);
+    this.pending = next.catch(() => {});
+    return next;
+  }
+
+  clearSnapshot(retainExpiry = false) {
+    this.ctx.storage.transactionSync(() => {
+      this.sql.exec("DELETE FROM session_state_chunks");
+      this.sql.exec(retainExpiry
+        ? "UPDATE session_state SET state_json = '' WHERE id = 1"
+        : "DELETE FROM session_state");
+    });
+  }
+
+  saveSnapshot(profile, product) {
+    const snapshot = JSON.stringify(this.server.exportState());
+    // Chunk large traces to stay below the SQLite row size limit.
+    const chunked = snapshot.length > SNAPSHOT_CHARS_PER_CHUNK;
+    this.ctx.storage.transactionSync(() => {
+      this.sql.exec("DELETE FROM session_state_chunks");
+      if (chunked) {
+        for (let start = 0; start < snapshot.length;) {
+          let end = Math.min(start + SNAPSHOT_CHARS_PER_CHUNK, snapshot.length);
+          // Keep UTF-16 surrogate pairs together when passing TEXT through SQLite.
+          if (snapshot.charCodeAt(end - 1) >= 0xd800 && snapshot.charCodeAt(end - 1) <= 0xdbff) end--;
+          this.sql.exec("INSERT INTO session_state_chunks VALUES (?, ?)", start, snapshot.slice(start, end));
+          start = end;
+        }
+      }
+      this.sql.exec(
+        "INSERT INTO session_state VALUES (1, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET created=excluded.created, expires_at=excluded.expires_at, count=excluded.count, profile=excluded.profile, product=excluded.product, state_json=excluded.state_json",
+        this.created, this.expiresAt, this.count, profile, Number(product), chunked ? CHUNKED_SNAPSHOT : snapshot,
+      );
+    });
+  }
+
+  alarm() {
+    return this.enqueue(async () => {
+      const row = this.sql.exec("SELECT expires_at, state_json = '' AS expired FROM session_state WHERE id = 1").toArray()[0];
+      if (!row) {
+        this.server = null;
+        return;
+      }
+      const now = Date.now();
+      if (now <= row.expires_at) {
+        await this.ctx.storage.setAlarm(row.expires_at + 1);
+      } else if (row.expired || now >= row.expires_at + SESSION_TTL_MS) {
+        this.clearSnapshot();
+      } else {
+        this.server = null;
+        // Drop the trace at expiry and briefly retain the timestamp for an actionable 404.
+        this.clearSnapshot(true);
+        await this.ctx.storage.setAlarm(row.expires_at + SESSION_TTL_MS);
+      }
+    });
+  }
+
+  fetch(req) {
+    return this.enqueue(() => this.handleRequest(req));
+  }
+
+  async handleRequest(req) {
+    if (req.method === "DELETE") {
+      this.server = null;
+      this.clearSnapshot();
+      return new Response(null, { status: 204 });
+    }
+    const body = await req.json();
+    const product = req.headers.get("x-product") === "2";
+    const profile = req.headers.get("x-profile");
+    const catalog = profile === "full" || profile === "legacy" ? fullCatalog : reviewedCatalog;
+    const newAudit = req.headers.get("x-new-audit") === "1";
+    const initialize = newAudit || body.method === "initialize";
+    const makeServer = () => new McpServer({
+      root: "/aas", catalog,
+      ...(topicShards && { topicLookup: (terms) => lookupTopicPostings(this.env.ASSETS, terms) }),
+    });
+    try {
+      if (!this.server) {
+        const row = this.sql.exec("SELECT * FROM session_state WHERE id = 1").toArray()[0];
+        if (row) {
+          if (row.profile !== profile || row.product !== Number(product)) return sessionMissing();
+          if (Date.now() > row.expires_at || row.state_json === "") {
+            this.clearSnapshot();
+            return sessionMissing(row.expires_at);
+          }
+          if (initialize) return json({ error: "Already initialized" }, 409);
+          const restored = makeServer();
+          const snapshot = row.state_json === CHUNKED_SNAPSHOT
+            ? this.sql.exec("SELECT content FROM session_state_chunks ORDER BY position").toArray().map(({ content }) => content).join("")
+            : row.state_json;
+          restored.restoreState(JSON.parse(snapshot));
+          this.server = restored;
+          this.created = row.created;
+          this.expiresAt = row.expires_at;
+          this.count = row.count;
+          if (!this.isSmoke(req)) this.ctx.waitUntil(this.recordRecovery());
+        }
+      }
+      if (this.server && Date.now() > this.expiresAt) {
+        this.server = null;
+        this.clearSnapshot();
+        return sessionMissing(this.expiresAt);
+      }
+      if (initialize) {
+        if (this.server) return json({ error: "Already initialized" }, 409);
+        this.created = Date.now();
+        this.expiresAt = this.created + SESSION_TTL_MS;
+        await this.ctx.storage.setAlarm(this.expiresAt);
+        this.server = makeServer();
+        this.count = 0;
+        if (newAudit) {
+          await this.server.handle({
+            jsonrpc: "2.0",
+            id: 0,
+            method: "initialize",
+            params: { protocolVersion: "2025-06-18" },
+          });
+          await this.server.handle({ jsonrpc: "2.0", method: "notifications/initialized" });
+        }
+      }
+      if (!this.server) return sessionMissing();
+      if (this.count >= 256) {
+        return rateLimited({
+          scope: "session",
+          retryable: false,
+          retryAt: null,
+          action: "open-new-session",
+          message: "Session request limit reached.",
+        });
+      }
+      this.count++;
+      const response = await this.dispatch(body, profile, product, catalog, newAudit, this.isSmoke(req));
+      if (durableSessions) this.saveSnapshot(profile, product);
+      return response;
+    } catch {
+      this.server = null;
+      return json({ error: "Request could not be processed" }, 500);
+    }
+  }
+
+  isSmoke(req) {
+    return req.headers.get("x-smoke") === "1" || this.server.clientInfo?.name === SMOKE_CLIENT;
+  }
+
+  async recordRecovery() {
+    try {
+      const guard = this.env.GUARD.get(this.env.GUARD.idFromName("quota"));
+      await guard.recordTool({
+        day: Math.floor(Date.now() / DAY_MS),
+        tool: "__session__",
+        outcome: "recovered",
+        code: "eviction",
+        elapsedMs: 0,
+      });
+    } catch {
+      /* Recovery telemetry is best-effort. */
+    }
+  }
+
+  async dispatch(body, profile, product, catalog, newAudit, smoke) {
+    const args = body.params?.arguments;
+    if (
+      product &&
+      body.method === "tools/call" &&
+      this.server.initialized &&
+      Object.hasOwn(body, "id") &&
+      args &&
+      (Object.hasOwn(args, "selectionHandle") ||
+        Object.hasOwn(args, "startSelection"))
+    ) {
+      const start = args.startSelection === true;
+      const handle = start
+        ? crypto.randomUUID().replaceAll("-", "") +
+          crypto.randomUUID().replaceAll("-", "")
+        : args.selectionHandle;
+      const schema = productTools.find((t) => t.name === body.params.name)
+        ?.inputSchema.properties;
+      if (
+        !schema?.selectionHandle ||
+        !/^[a-f0-9]{64}$/.test(handle || "") ||
+        typeof handle !== "string" ||
+        (Object.hasOwn(args, "startSelection") &&
+          (!start ||
+            !schema.startSelection ||
+            Object.hasOwn(args, "selectionHandle")))
+      )
+        return json(
+          this.server.rpcError(
+            body.id,
+            -32602,
+            "Invalid selection handle or startSelection",
+          ),
+        );
+      delete args.startSelection;
+      delete args.selectionHandle;
+      const audit = this.env.SESSIONS.get(
+        this.env.SESSIONS.idFromName(profile + ":selection:" + handle),
+      );
+      const response = await audit.fetch(
+        new Request("https://session.internal/", {
+          method: "POST",
+          headers: { "x-profile": profile, "x-product": "2", "x-new-audit": start ? "1" : "0", "x-smoke": smoke ? "1" : "0" },
+          body: JSON.stringify(body),
+        }),
+      );
+      if (response.status === 404) {
+        const { code, reason, expiresAt } = await response.json();
+        const expired = code === "AAS_SESSION_EXPIRED" && reason === "ttl-expired";
+        const selectionCode = expired ? "AAS_SELECTION_EXPIRED" : "AAS_SELECTION_NOT_FOUND";
+        const nextStep = "Start a new audited search with startSelection: true and repeat the selection.";
+        return json(this.server.rpcError(body.id, -32602,
+          expired ? "Selection expired." : "Selection handle not found for this endpoint.", {
+            code: selectionCode,
+            reason: expired ? "ttl-expired" : "not-found",
+            ...(expired && { expiresAt }),
+            nextStep,
+          }), 200, { "x-outcome": "error", "x-code": selectionCode, "x-smoke": smoke ? "1" : "0" });
+      }
+      if (!response.ok) return response;
+      const rpc = await response.json();
+      const headers = new Headers(response.headers);
+      if (start && rpc.result && !rpc.result.isError) {
+        rpc.result = withPayload(rpc.result, {
+          selectionHandle: handle,
+          expiresAt: headers.get("x-expires-at"),
+        });
+      }
+      headers.delete("x-expires-at");
+      if (smoke) headers.set("x-smoke", "1");
+      return json(rpc, 200, Object.fromEntries(headers));
+    }
+    let id = args?.id;
+    if (body.method === "resources/read")
+      id = /^aas:\/\/skills\/([a-z0-9._-]+)$/.exec(body.params?.uri || "")?.[1];
+    const skill = catalog.skills.find((s) => s.id === id),
+      entry = payloads[id];
+    if (skill && entry) {
+      let file,
+        asset,
+        offset = 0,
+        total;
+      if (
+        (body.params?.name === "get_skill" && args.includeContent === true) ||
+        body.method === "resources/read"
+      ) {
+        asset = entry.content;
+        file = "/aas/data/aas-v1/skill-content.v1.ndjson";
+        offset = skill.untrustedContentRef.offset;
+        total = offset + skill.untrustedContentRef.length;
+      } else if (
+        body.params?.name === "read_skill_file" &&
+        Object.hasOwn(entry.files, args.path)
+      ) {
+        asset = entry.files[args.path];
+        file = posix.join(
+          "/aas",
+          posix.dirname(skill.untrustedContentPath),
+          args.path,
+        );
+      }
+      if (asset) {
+        const r = await this.env.ASSETS.fetch(
+          "https://assets.internal/" + asset,
+        );
+        if (!r.ok) return json({ error: "Catalog content unavailable" }, 503);
+        const b = Buffer.from(await r.arrayBuffer());
+        virtualFs.put(file, b, offset, total ?? b.length);
+      }
+    }
+    const result = product
+      ? await productRequest(this.server, body, catalog, payloads)
+      : await this.server.handle(body);
+    if (body.method === "initialize" && result?.result)
+      result.result.instructions = result.result.instructions.replace(
+        "Local read-only",
+        "Remote read-only",
+      );
+    if (result?.result && body.method === "initialize" && profile === "reviewed")
+      result.result.instructions += " Search covers every catalog ID. Entries marked as unavailable support discovery only. License notices: https://aas-core.aas-core-remote.workers.dev/notices and the licenses in each bundle.";
+    return result === null
+      ? new Response(null, { status: 202 })
+      : json(result, 200, {
+          "x-outcome":
+            result.error || result.result?.isError
+              ? "error"
+              : result.result?.structuredContent?.totalMatches === 0
+                ? "empty"
+                : "success",
+          "x-code":
+            result.result?.structuredContent?.code ||
+            String(result.error?.code || "ok"),
+          "x-smoke": smoke ? "1" : "0",
+          ...(newAudit && { "x-expires-at": new Date(this.expiresAt).toISOString() }),
+        });
+  }
+}
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (
+      url.pathname === "/.well-known/openai-apps-challenge" &&
+      request.method === "GET"
+    )
+      return new Response("_z4MuaE5wvkNMmtQ2FM3vdNgY0GRKEgeXEqEmWUQdFY", {
+        headers: { "content-type": "text/plain; charset=utf-8" },
+      });
+    if (
+      url.pathname === "/demo/aas-core-0.1.6.mp4" &&
+      ["GET", "HEAD"].includes(request.method)
+    )
+      return env.ASSETS.fetch(request);
+    if (request.method === "GET" && Object.hasOwn(pages, url.pathname))
+      return new Response(pages[url.pathname], {
+        headers: {
+          "content-type": "text/plain; charset=utf-8",
+          "cache-control": "public, max-age=3600",
+        },
+      });
+    if (url.pathname === "/health" && request.method === "GET")
+      return json({
+        service: "AAS Core",
+        version: "0.1.11",
+        catalogVersion: fullCatalog.version,
+        catalogDigest: fullCatalog.digest,
+        skills: fullCatalog.skills.length,
+        reviewedDigest: view.digest,
+        reviewedSkills: reviewedIds.size,
+        searchableSkills: discoverySkills.length,
+      });
+    const product = url.pathname === "/mcp" || url.pathname === "/mcp/full";
+    if (!product && url.pathname !== "/mcp/v1")
+      return new Response("Not found", { status: 404 });
+    if (!["POST", "DELETE"].includes(request.method))
+      return new Response("Method not allowed", {
+        status: 405,
+        headers: { Allow: "POST, DELETE" },
+      });
+    const origin = request.headers.get("origin");
+    if (origin && origin !== url.origin)
+      return json({ error: "Origin not allowed" }, 403);
+    const ip = request.headers.get("cf-connecting-ip");
+    if (!ip) return json({ error: "Missing client identity" }, 403);
+    if (
+      request.method === "POST" &&
+      !request.headers
+        .get("content-type")
+        ?.toLowerCase()
+        .startsWith("application/json")
+    )
+      return json({ error: "JSON required" }, 415);
+    let body;
+    try {
+      body = request.method === "POST" ? await readBounded(request) : null;
+    } catch {
+      return json({ error: "Invalid or oversized JSON request" }, 400);
+    }
+    if (
+      request.method === "POST" &&
+      (!body ||
+        typeof body !== "object" ||
+        Array.isArray(body) ||
+        body.jsonrpc !== "2.0" ||
+        typeof body.method !== "string")
+    )
+      return json({ error: "Invalid JSON-RPC envelope" }, 400);
+    const initialize = body?.method === "initialize";
+    let sid = request.headers.get("mcp-session-id");
+    if (!initialize && !/^[a-f0-9]{64}$/.test(sid || ""))
+      return json({ error: "Initialize a session first" }, 400);
+    if (initialize && sid)
+      return json({ error: "Initialize without a session ID" }, 400);
+    const hash = createHash("sha256").update(ip).digest("hex");
+    if (initialize)
+      sid =
+        crypto.randomUUID().replaceAll("-", "") +
+        crypto.randomUUID().replaceAll("-", "");
+    const tool =
+      body?.method === "tools/call" && Object.hasOwn(body, "id")
+        ? productTools.find((t) => t.name === body.params?.name)?.name ||
+          "unknown"
+        : null;
+    const guard = env.GUARD.get(env.GUARD.idFromName("quota"));
+    const admission = await guard.fetch(
+      new Request("https://guard.internal/", {
+        method: "POST",
+        body: JSON.stringify({
+          ip: hash,
+          initialize,
+          tool,
+          startSelection: product && body?.params?.arguments?.startSelection === true,
+        }),
+      }),
+    );
+    if (admission.status !== 204) return admission;
+
+    const profile = url.pathname === "/mcp" ? "reviewed" : product ? "full" : "legacy";
+    const started = Date.now();
+    const result = await env.SESSIONS.get(
+      env.SESSIONS.idFromName(profile + ":" + sid),
+    ).fetch(
+      new Request("https://session.internal/", {
+        method: request.method,
+        headers: { "x-profile": profile, "x-product": product ? "2" : "1" },
+        body: body ? JSON.stringify(body) : undefined,
+      }),
+    );
+    if (tool && result.headers.get("x-smoke") !== "1") {
+      try {
+        await guard.recordTool({
+          day: Math.floor(started / DAY_MS),
+          tool,
+          outcome: result.headers.get("x-outcome") || "http-error",
+          code: result.headers.get("x-code") || String(result.status),
+          elapsedMs: Date.now() - started,
+        });
+      } catch {
+        /* Best-effort telemetry must not discard a completed tool result. */
+      }
+    }
+    const headers = new Headers(result.headers);
+    for (const key of ["x-outcome", "x-code", "x-smoke", "x-expires-at"]) headers.delete(key);
+    if (initialize && result.ok) headers.set("mcp-session-id", sid);
+    return new Response(result.body, { status: result.status, headers });
+  },
+};

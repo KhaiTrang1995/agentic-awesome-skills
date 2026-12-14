@@ -1,4 +1,6 @@
 import importlib.util
+import json
+import re
 import sys
 import tempfile
 import unittest
@@ -29,37 +31,31 @@ sync_repo_metadata = load_module(
 )
 update_readme = sys.modules["update_readme"]
 
+AGENT_SETUP_GUIDES = (
+    ("aas-core.md", "codex"),
+    ("codex-cli-skills.md", "codex"),
+    ("claude-code-skills.md", "claude"),
+)
+AGENT_SETUP_VERSION_RE = re.compile(r"--host ([a-z-]+) --scope user --version ([0-9A-Za-z.+-]+)")
+AGENT_SETUP_EXAMPLE_RELEASE_RE = re.compile(r"(These examples use release `v)[0-9A-Za-z.+-]+(`)")
+AGENT_SETUP_PROSE_GUIDES = ("codex-cli-skills.md", "claude-code-skills.md")
+# The fixture rewrites every copied guide to this fixed previous release and then
+# asks the sync to move it to a target release. Neither value may come from
+# package.json: the tests must pass both before a release bump and against the
+# already-synced release candidate used by `release:rehearse`.
+AGENT_SETUP_PREVIOUS_VERSION = "20.0.0"
+AGENT_SETUP_TARGET_VERSION = "99.9.9"
+
+
+def normalize_agent_setup_versions(content: str) -> str:
+    normalized = AGENT_SETUP_VERSION_RE.sub(
+        r"--host \1 --scope user --version <version>",
+        content,
+    )
+    return AGENT_SETUP_EXAMPLE_RELEASE_RE.sub(r"\1<version>\2", normalized)
+
 
 class SyncRepoMetadataTests(unittest.TestCase):
-    def test_agent_setup_commands_share_pins_and_preserve_surrounding_prose(self):
-        for host in ["codex", "claude"]:
-            content = "Introduction\n" + "\n".join(
-                f"<!-- aas-agent-setup:{host}:{phase} -->\nold command\n<!-- /aas-agent-setup -->"
-                for phase in ["preview", "approve", "plan", "install"]
-            ) + "\nClosing text"
-            updated = sync_repo_metadata.sync_agent_setup_guide(content, {"version": "19.5.0"})
-            self.assertTrue(updated.startswith("Introduction\n"))
-            self.assertTrue(updated.endswith("\nClosing text"))
-            self.assertNotIn("old command", updated)
-            self.assertIn(f"--host {host} --scope user --version 19.5.0", updated)
-            self.assertIn(f"--target {host}:project", updated)
-            self.assertIn('--backup-dir "$AAS_BACKUP"', updated)
-            destination = ".agents" if host == "codex" else ".claude"
-            self.assertIn(f"--destination \"$AAS_PROJECT/{destination}/skills\"", updated)
-            self.assertEqual(sync_repo_metadata.sync_agent_setup_guide(updated, {"version": "19.5.0"}), updated)
-            upgraded = sync_repo_metadata.sync_agent_setup_guide(updated, {"version": "20.0.0"})
-            self.assertNotIn("19.5.0", upgraded)
-            self.assertIn("--package=agentic-awesome-skills@20.0.0", upgraded)
-            self.assertIn("--version 20.0.0", upgraded)
-            self.assertNotIn(" stack apply", upgraded)
-
-    def test_agent_setup_sync_matches_both_committed_guides(self):
-        metadata = {"version": __import__("json").loads((REPO_ROOT / "package.json").read_text())["version"]}
-        for slug in ["codex-cli-skills", "claude-code-skills"]:
-            content = (REPO_ROOT / "docs" / "users" / f"{slug}.md").read_text()
-            self.assertEqual(sync_repo_metadata.sync_agent_setup_guide(content, metadata), content)
-            self.assertEqual(content.count("<!-- /aas-agent-setup -->"), 4)
-
     def test_sync_curated_docs_updates_counts_and_versions(self):
         metadata = {
             "version": "8.4.0",
@@ -114,11 +110,16 @@ The 1,273+ reusable `SKILL.md` playbooks, specialized plugins, bundles, workflow
             )
 
             (root / "docs" / "users" / "getting-started.md").write_text(
-                "# Getting Started with Agentic Awesome Skills (V8.3.0)\n",
+                "# Getting Started with Agentic Awesome Skills (V8.3.0)\n\n"
+                "In release 8.3.0, the release-pinned flow.\n"
+                "The 8.3.0 installer requires Git.\n"
+                "git clone --branch v8.3.0 repo ./aas-review-v8.3.0\n"
+                "gh skill preview sickn33/agentic-awesome-skills skills/brainstorming/SKILL.md@v8.3.0\n"
+                "--pin v8.3.0\n"
+                "For this published release, the commit is `1111111111111111111111111111111111111111`. Inspect the selected trees before activation; use the direct installer for its destination and update checks.\n",
                 encoding="utf-8",
             )
             (root / "docs" / "users" / "aas-core.md").write_text(
-                "npm exec --yes --ignore-scripts --package=agentic-awesome-skills@X.Y.Z -- aas mcp configure\\\n\n"
                 "Every current catalog skill is searchable, readable, selectable, and usable.\n",
                 encoding="utf-8",
             )
@@ -167,7 +168,7 @@ The 1,273+ reusable `SKILL.md` playbooks, specialized plugins, bundles, workflow
 
             self.assertGreaterEqual(updated_files, 12)
             readme = (root / "README.md").read_text(encoding="utf-8")
-            self.assertIn("# AAS Core — Agentic Awesome Skills", readme)
+            self.assertIn("# Agentic Awesome Skills — AI Skills & AAS Core", readme)
             self.assertIn("1,304+ skills across development", readme)
             self.assertIn("[📚 Browse 1,304+ Skills](#browse-1304-skills)", readme)
             self.assertIn("[Browse 1,304+ Skills](#browse-1304-skills)", readme)
@@ -177,12 +178,16 @@ The 1,273+ reusable `SKILL.md` playbooks, specialized plugins, bundles, workflow
             self.assertIn("The reusable `SKILL.md` playbooks", readme)
             self.assertIn("Guide capability coverage", readme)
             self.assertIn("does not certify semantic completeness", readme)
-            self.assertEqual(
-                "# Getting Started with AAS Core\n",
-                (root / "docs" / "users" / "getting-started.md").read_text(encoding="utf-8"),
-            )
+            getting_started = (root / "docs" / "users" / "getting-started.md").read_text(encoding="utf-8")
+            self.assertIn("# Getting Started with AAS Core\n", getting_started)
+            self.assertEqual(set(re.findall(r"8\.4\.0", getting_started)), {"8.4.0"})
+            self.assertNotIn("8.3.0", getting_started)
+            self.assertIn("skills/brainstorming/SKILL.md@v8.4.0", getting_started)
+            self.assertIn("--pin v8.4.0", getting_started)
+            self.assertNotIn("1111111111111111111111111111111111111111", getting_started)
+            self.assertIn("Confirm the Git tag in GitHub Releases", getting_started)
             aas_core = (root / "docs" / "users" / "aas-core.md").read_text(encoding="utf-8")
-            self.assertIn("--package=agentic-awesome-skills@8.4.0", aas_core)
+            self.assertNotIn("--package=", aas_core)
             self.assertIn("searchable, readable, and available for agent selection", aas_core)
             self.assertNotIn("X.Y.Z", aas_core)
             self.assertNotIn("selectable, and usable", aas_core)
@@ -194,12 +199,134 @@ The 1,273+ reusable `SKILL.md` playbooks, specialized plugins, bundles, workflow
             self.assertIn("backed by 1,304+ skills", web_index)
             llms_text = (root / "apps" / "web-app" / "public" / "llms.txt").read_text(encoding="utf-8")
             self.assertIn("Current release: V8.4.0.", llms_text)
-            self.assertIn("V8.4.0 includes AAS Core", llms_text)
+            self.assertIn("GitHub V8.4.0 includes AAS Core", llms_text)
+            self.assertIn("npm publication is permanently disabled", llms_text)
             self.assertIn("Skill count: 1,304+.", llms_text)
             self.assertIn("1,304+ skill catalog", llms_text)
             jetski_cortex = (root / "docs" / "integrations" / "jetski-cortex.md").read_text(encoding="utf-8")
             self.assertIn("1,304+ skill", jetski_cortex)
             self.assertNotIn("1,1", jetski_cortex)
+
+    def write_agent_setup_fixture(self, root: Path, pin_version: str | None = AGENT_SETUP_PREVIOUS_VERSION) -> dict[str, str]:
+        guides_dir = root / "docs" / "users"
+        guides_dir.mkdir(parents=True)
+        originals = {}
+        for guide_name, host in AGENT_SETUP_GUIDES:
+            content = (REPO_ROOT / "docs" / "users" / guide_name).read_text(encoding="utf-8")
+            commands = AGENT_SETUP_VERSION_RE.findall(content)
+            self.assertTrue(commands, f"{guide_name} must document the runtime setup command")
+            self.assertEqual(
+                {command_host for command_host, _version in commands},
+                {host},
+                f"{guide_name} must pin the runtime setup command to its own host",
+            )
+            if pin_version is not None:
+                # Pin the copied guide to a fixed previous release so the fixture no
+                # longer depends on the version currently committed in package.json.
+                pinned = sync_repo_metadata.sync_agent_setup_version(
+                    content,
+                    {"version": pin_version},
+                )
+                self.assertNotEqual(
+                    pinned,
+                    content,
+                    f"{guide_name} must contain a version pin the fixture can rewrite",
+                )
+                self.assertEqual(
+                    AGENT_SETUP_VERSION_RE.findall(pinned),
+                    [(host, pin_version)] * len(commands),
+                )
+                if guide_name in AGENT_SETUP_PROSE_GUIDES:
+                    self.assertIn(
+                        f"These examples use release `v{pin_version}`.",
+                        pinned,
+                    )
+                content = pinned
+            (guides_dir / guide_name).write_text(content, encoding="utf-8")
+            originals[guide_name] = content
+        return originals
+
+    def test_sync_curated_docs_syncs_agent_setup_runtime_version(self):
+        metadata = {"version": AGENT_SETUP_TARGET_VERSION, "total_skills_label": "3,434+"}
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            originals = self.write_agent_setup_fixture(root)
+
+            updated_files = sync_repo_metadata.sync_curated_docs(str(root), metadata, dry_run=False)
+
+            self.assertEqual(updated_files, len(AGENT_SETUP_GUIDES))
+            for guide_name, host in AGENT_SETUP_GUIDES:
+                synced = (root / "docs" / "users" / guide_name).read_text(encoding="utf-8")
+                original_commands = AGENT_SETUP_VERSION_RE.findall(originals[guide_name])
+                self.assertTrue(original_commands, f"{guide_name} must document the runtime setup command")
+                self.assertEqual(
+                    AGENT_SETUP_VERSION_RE.findall(synced),
+                    [(host, AGENT_SETUP_TARGET_VERSION)] * len(original_commands),
+                )
+                self.assertIn(
+                    f"--host {host} --scope user --version {AGENT_SETUP_TARGET_VERSION}",
+                    synced,
+                )
+                if guide_name in AGENT_SETUP_PROSE_GUIDES:
+                    self.assertIn(
+                        f"These examples use release `v{AGENT_SETUP_TARGET_VERSION}`.",
+                        synced,
+                    )
+                self.assertNotIn(AGENT_SETUP_PREVIOUS_VERSION, synced)
+                # Only the version tokens may change; every other character must survive.
+                self.assertEqual(
+                    normalize_agent_setup_versions(synced),
+                    normalize_agent_setup_versions(originals[guide_name]),
+                )
+
+            # A second sync over already-updated guides must not rewrite anything.
+            self.assertEqual(sync_repo_metadata.sync_curated_docs(str(root), metadata, dry_run=False), 0)
+            for guide_name, _host in AGENT_SETUP_GUIDES:
+                synced = (root / "docs" / "users" / guide_name).read_text(encoding="utf-8")
+                self.assertNotIn(AGENT_SETUP_PREVIOUS_VERSION, synced)
+                self.assertIn(AGENT_SETUP_TARGET_VERSION, synced)
+
+    def test_sync_curated_docs_agent_setup_runtime_version_is_idempotent(self):
+        # Read the release from package.json so the invariant follows the repository
+        # state instead of a hardcoded version: it holds both before and after a
+        # release bump syncs package.json and the guides together.
+        current_version = json.loads((REPO_ROOT / "package.json").read_text(encoding="utf-8"))["version"]
+        metadata = {"version": current_version, "total_skills_label": "3,434+"}
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            # Keep the real repository pins: this test asserts the live guides already
+            # match package.json, which stays true before and after the release bump.
+            originals = self.write_agent_setup_fixture(root, pin_version=None)
+
+            for guide_name, _host in AGENT_SETUP_GUIDES:
+                pinned_versions = {version for _host, version in AGENT_SETUP_VERSION_RE.findall(originals[guide_name])}
+                self.assertEqual(
+                    pinned_versions,
+                    {current_version},
+                    f"{guide_name} must pin the runtime setup to the current release version",
+                )
+                if guide_name in AGENT_SETUP_PROSE_GUIDES:
+                    self.assertIn(
+                        f"These examples use release `v{current_version}`.",
+                        originals[guide_name],
+                    )
+
+            self.assertEqual(sync_repo_metadata.sync_curated_docs(str(root), metadata, dry_run=False), 0)
+            for guide_name, _host in AGENT_SETUP_GUIDES:
+                self.assertEqual(
+                    (root / "docs" / "users" / guide_name).read_text(encoding="utf-8"),
+                    originals[guide_name],
+                )
+
+    def test_agent_setup_version_sync_leaves_unrelated_commands_untouched(self):
+        content = (REPO_ROOT / "docs" / "users" / "catalog-revisions.md").read_text(encoding="utf-8")
+
+        self.assertEqual(
+            sync_repo_metadata.sync_agent_setup_version(content, {"version": AGENT_SETUP_TARGET_VERSION}),
+            content,
+        )
 
     def test_compact_readme_sync_keeps_video_and_updates_all_counts(self):
         current = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
@@ -219,12 +346,14 @@ The 1,273+ reusable `SKILL.md` playbooks, specialized plugins, bundles, workflow
         twice = sync_repo_metadata.sync_readme_copy(update_readme.apply_metadata(once, metadata), metadata)
         self.assertEqual(once, twice)
         self.assertIn("## Watch the Introduction", once)
-        self.assertIn("https://github.com/user-attachments/assets/02aa20ca-c3bb-4984-807e-7b06ef77e785", once)
+        original_intro = current.split("## Watch the Introduction", 1)[1].split("\n## ", 1)[0]
+        synced_intro = once.split("## Watch the Introduction", 1)[1].split("\n## ", 1)[0]
+        self.assertEqual(original_intro, synced_intro)
         self.assertIn("library of 2,500+ installable", once)
         self.assertIn("## Browse 2,500+ Skills", once)
         self.assertIn("[Browse 2,500+ Skills](#browse-2500-skills)", once)
-        self.assertIn("--package=agentic-awesome-skills@19.1.0", once)
-        self.assertIn("--release 19.1.0", once)
+        self.assertIn("skills/brainstorming/SKILL.md@v19.1.0", once)
+        self.assertIn("--pin v19.1.0", once)
         self.assertIn("## Top Contributors", once)
         self.assertIn("## Repo Contributors", once)
         self.assertNotIn("## Quick FAQ", once)
@@ -234,9 +363,9 @@ The 1,273+ reusable `SKILL.md` playbooks, specialized plugins, bundles, workflow
         description = sync_repo_metadata.build_about_description(
             {"total_skills_label": "1,304+"}
         )
-        self.assertIn("AAS Core is the local, agent-first control plane", description)
-        self.assertIn("1,304+ agentic skills", description)
-        self.assertIn("local MCP", description)
+        self.assertIn("reusable AI agent skills for Claude Code, Codex, Cursor and Gemini CLI", description)
+        self.assertIn("1,304+ reusable AI agent skills", description)
+        self.assertIn("CLI, MCP and plugins", description)
         self.assertLessEqual(len(description), 350)
         self.assertNotIn("token", description.lower())
         self.assertNotIn("fees", description.lower())

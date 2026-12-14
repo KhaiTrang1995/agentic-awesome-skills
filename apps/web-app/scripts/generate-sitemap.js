@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getDocsMetadata, readReproducibleLastmod } from './docs-metadata.js';
+import { getDocsMetadata } from './docs-metadata.js';
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
@@ -14,18 +14,6 @@ const NORMALIZED_BASE_PATH = BASE_PATH && BASE_PATH !== '/' ? BASE_PATH : '';
 const DEFAULT_SITE_URL = 'https://aaskills.tech';
 
 const SITE_URL = (process.env.SEO_SITE_URL || process.env.WEBSITE_BASE_URL || DEFAULT_SITE_URL).replace(/\/$/, '');
-// Keep this curated: broad enough to form a crawlable catalog, well below the
-// full library so thin/low-signal detail pages are not mass-submitted.
-export const DEFAULT_TOP_SKILL_COUNT = 180;
-const TOP_SKILL_COUNT = Number.parseInt(process.env.TOP_SKILL_COUNT || String(DEFAULT_TOP_SKILL_COUNT), 10);
-// Derived from repository history rather than the wall clock: a wall-clock date
-// makes every canonical-sync PR drift when the preview job runs on a later day.
-const DEFAULT_LASTMOD = readReproducibleLastmod();
-
-function getTopSkillCount() {
-  return Number.isFinite(TOP_SKILL_COUNT) ? Math.max(TOP_SKILL_COUNT, 0) : DEFAULT_TOP_SKILL_COUNT;
-}
-
 function escapeXml(text) {
   return String(text)
     .replace(/&/g, '&amp;')
@@ -56,7 +44,9 @@ function toIndexableRoutePath(pathName) {
   return withLeadingSlash.endsWith('/') ? withLeadingSlash : `${withLeadingSlash}/`;
 }
 
-export function selectTopSkillEntries(skills, topCount = TOP_SKILL_COUNT) {
+export const skillIdCollator = new Intl.Collator(undefined, { sensitivity: 'base' });
+
+export function selectTopSkillEntries(skills, topCount = skills?.length) {
   const max = Math.max(Number.parseInt(topCount, 10) || 0, 0);
   if (!Array.isArray(skills) || max === 0) {
     return [];
@@ -74,7 +64,7 @@ export function selectTopSkillEntries(skills, topCount = TOP_SKILL_COUNT) {
       if (a.stars !== b.stars) return b.stars - a.stars;
       if (a.date !== b.date) return b.date - a.date;
 
-      const nameCompare = String(a.id).localeCompare(String(b.id), undefined, { sensitivity: 'base' });
+      const nameCompare = skillIdCollator.compare(String(a.id), String(b.id));
       if (nameCompare !== 0) return nameCompare;
 
       return a.index - b.index;
@@ -116,14 +106,18 @@ export function getSeoLandingPaths() {
     .map((slug) => toIndexableRoutePath(`/topics/${encodeURIComponent(slug)}`));
 }
 
-export function generateSitemapXml({ baseUrl, paths, lastmod = DEFAULT_LASTMOD, modifiedByPath = {} }) {
+// Only emit verified page-specific dates. A repository or build date does not
+// establish when every page last changed; lastmod is optional in the protocol.
+export function generateSitemapXml({ baseUrl, paths, lastmod = null, modifiedByPath = {} }) {
   const normalizedBase = String(baseUrl).replace(/\/$/, '');
   const uniquePaths = [...new Set(paths.map(toIndexableRoutePath))];
 
   const urlsXml = uniquePaths
     .map((pathName) => {
       const href = `${normalizedBase}${pathName}`;
-      return `  <url>\n    <loc>${escapeXml(href)}</loc>\n    <lastmod>${escapeXml(modifiedByPath[pathName] || lastmod)}</lastmod>\n    <changefreq>${pathName === '/' ? 'daily' : 'weekly'}</changefreq>\n    <priority>${pathName === '/' ? '1.0' : '0.7'}</priority>\n  </url>`;
+      const modified = Object.hasOwn(modifiedByPath, pathName) ? modifiedByPath[pathName] : lastmod;
+      const date = modified ? `\n    <lastmod>${escapeXml(modified)}</lastmod>` : '';
+      return `  <url>\n    <loc>${escapeXml(href)}</loc>${date}\n    <changefreq>${pathName === '/' ? 'daily' : 'weekly'}</changefreq>\n    <priority>${pathName === '/' ? '1.0' : '0.7'}</priority>\n  </url>`;
     })
     .join('\n');
 
@@ -139,12 +133,12 @@ function readSkillsCatalog() {
   return JSON.parse(raw);
 }
 
-export function buildSitemap(skills, topCount = TOP_SKILL_COUNT, baseUrl = SITE_URL) {
+export function buildSitemap(skills, topCount = skills?.length, baseUrl = SITE_URL) {
   const topSkillPaths = selectTopSkillEntries(skills, topCount);
   const landingPaths = getSeoLandingPaths();
   return generateSitemapXml({
     baseUrl,
-    modifiedByPath: Object.fromEntries(Object.entries(getDocsMetadata()).map(([slug, meta]) => [toIndexableRoutePath(`/docs/${slug}/`), meta.modified.slice(0, 10)])),
+    modifiedByPath: Object.fromEntries(Object.entries(getDocsMetadata()).map(([slug, meta]) => [toIndexableRoutePath(`/docs/${slug}/`), meta.modified?.slice(0, 10) ?? null])),
     paths: [
       '/',
       toIndexableRoutePath('/core'),
@@ -161,7 +155,7 @@ export function buildSitemap(skills, topCount = TOP_SKILL_COUNT, baseUrl = SITE_
 
 function writeSitemap() {
   const skills = readSkillsCatalog();
-  const xml = buildSitemap(skills, getTopSkillCount(), SITE_URL);
+  const xml = buildSitemap(skills);
   fs.writeFileSync(OUTPUT_PATH, xml, 'utf-8');
   console.log(`sitemap.xml generated at ${OUTPUT_PATH}`);
 }

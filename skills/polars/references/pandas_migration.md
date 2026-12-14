@@ -22,7 +22,7 @@ df[0:5]  # Row slice
 
 ### 2. Memory Format
 
-**Pandas:** Row-oriented NumPy arrays
+**Pandas:** Column-oriented Series backed by NumPy or extension arrays (including Arrow)
 **Polars:** Columnar Apache Arrow format
 
 **Implications:**
@@ -106,7 +106,7 @@ df.with_columns(
 |-----------|--------|--------|
 | Group by | `df.groupby("col")` | `df.group_by("col")` |
 | Agg single | `df.groupby("col")["val"].mean()` | `df.group_by("col").agg(pl.col("val").mean())` |
-| Agg multiple | `df.groupby("col").agg({"val": ["mean", "sum"]})` | `df.group_by("col").agg(pl.col("val").mean(), pl.col("val").sum())` |
+| Agg multiple | `df.groupby("col").agg({"val": ["mean", "sum"]})` | `df.group_by("col").agg(pl.col("val").mean().alias("val_mean"), pl.col("val").sum().alias("val_sum"))` |
 | Size | `df.groupby("col").size()` | `df.group_by("col").agg(pl.len())` |
 | Count | `df.groupby("col").count()` | `df.group_by("col").agg(pl.col("*").count())` |
 
@@ -132,7 +132,27 @@ df.with_columns(
 | Operation | Pandas | Polars |
 |-----------|--------|--------|
 | Vertical | `pd.concat([df1, df2], axis=0)` | `pl.concat([df1, df2], how="vertical")` |
-| Horizontal | `pd.concat([df1, df2], axis=1)` | `pl.concat([df1, df2], how="horizontal")` |
+| Horizontal | `pd.concat([df1, df2], axis=1)` aligns index labels | `pl.concat([df1, df2], how="horizontal")` aligns row positions |
+
+Use positional concatenation when both frames already contain the same rows in
+the same order. To preserve pandas' default outer index alignment, carry each
+index into Polars as an explicit key column (for example, with `reset_index()`
+before conversion). For unique, non-null keys, use a full join and coalesce the
+key columns. Choose a matching policy first if the source indexes contain nulls
+or duplicates.
+
+```python
+import polars as pl
+
+left = pl.DataFrame({"sample_id": [1, 2], "baseline": [10, 20]})
+right = pl.DataFrame({"sample_id": [2, 3], "followup": [200, 300]})
+aligned = left.join(
+    right, on="sample_id", how="full", coalesce=True, validate="1:1"
+).sort("sample_id")
+```
+
+Sample 2 pairs `20` with `200`. Samples 1 and 3 remain in the result with a
+null on the missing side. The sort makes the example's output order explicit.
 
 ### Sorting
 
@@ -146,7 +166,7 @@ df.with_columns(
 
 | Operation | Pandas | Polars |
 |-----------|--------|--------|
-| Pivot | `df.pivot(index="a", columns="b", values="c")` | `df.pivot(values="c", index="a", columns="b")` |
+| Pivot | `df.pivot(index="a", on="b", values="c")` | `df.pivot(values="c", index="a", on="b")` |
 | Melt | `df.melt(id_vars="id")` | `df.unpivot(index="id")` |
 
 ### I/O Operations
@@ -258,10 +278,10 @@ df["category"] = np.where(
 ```python
 df = df.with_columns(
     category=pl.when(pl.col("value") > 100)
-        .then("high")
+        .then(pl.lit("high"))
         .when(pl.col("value") > 50)
-        .then("medium")
-        .otherwise("low")
+        .then(pl.lit("medium"))
+        .otherwise(pl.lit("low"))
 )
 ```
 
@@ -304,7 +324,7 @@ result = df.group_by("category").agg(
 
 ### Anti-Pattern 1: Sequential Pipe Operations
 
-**Bad (disables parallelization):**
+**Composition helper (does not itself disable parallelization):**
 ```python
 df = df.pipe(function1).pipe(function2).pipe(function3)
 ```
@@ -367,7 +387,7 @@ df = df.with_columns(
 
 When migrating from pandas to Polars:
 
-1. **Remove index operations** - Use integer positions or group_by
+1. **Review index operations** - Use row positions only when labels do not affect the result
 2. **Replace apply/map with expressions** - Use Polars native operations
 3. **Update column assignment** - Use `with_columns()` instead of direct assignment
 4. **Change groupby.transform to .over()** - Window functions work differently
@@ -375,10 +395,12 @@ When migrating from pandas to Polars:
 6. **Add explicit type casts** - Polars won't silently convert types
 7. **Consider lazy evaluation** - Use `scan_*` instead of `read_*` for large data
 8. **Update aggregation syntax** - More explicit in Polars
-9. **Remove reset_index calls** - Not needed in Polars
+9. **Materialize alignment keys before conversion** - Use pandas `reset_index()` when the index carries labels needed for joins
 10. **Update conditional logic** - Use `when().then().otherwise()` pattern
 
 ## Compatibility Layer
+
+The Arrow examples require `import pyarrow as pa`. Conversion may copy data; verify dtypes, null/NaN semantics, timezone handling and category order.
 
 For gradual migration, you can use both libraries:
 
@@ -393,7 +415,7 @@ pl_df = pl.from_pandas(pd_df)
 pd_df = pl_df.to_pandas()
 
 # Use Arrow for zero-copy (when possible)
-pl_df = pl.from_arrow(pd_df)
+pl_df = pl.from_arrow(pa.Table.from_pandas(pd_df, preserve_index=False))
 pd_df = pl_df.to_arrow().to_pandas()
 ```
 

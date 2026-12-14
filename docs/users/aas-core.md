@@ -1,12 +1,41 @@
 # AAS Core: Agent-Owned Skill Stacks
 
+## Using AAS Core in ChatGPT
+
+With the AAS Core app connected, ask ChatGPT to use it for the task you want to solve. ChatGPT compares the options and chooses the skills. AAS Core provides read-only catalog access and checks the structure and catalog identity of the selection.
+
+### Find and use a skill in the conversation
+
+Ask ChatGPT to search with `search_skills`. Use `availableOnly: true` when you need bundles that the ChatGPT endpoint can open. Ask it to compare plausible candidates with `compare_skills` and review their operational cards for prerequisites, side effects, and limitations. Have it read the full instructions with `get_skill` and use `list_skill_files` and `read_skill_file` to inspect relevant bundle files. ChatGPT can follow the steps supported by the tools available in your chat.
+
+### Prepare a stack for Codex or Claude
+
+Describe the project, target, goal, and constraints. After reviewing the candidates, ChatGPT can compose a manifest from the exact skill IDs with `compose_stack` and validate it with `inspect_stack`. Save the returned manifest as `aas-stack.json`. In your local development environment, use the GitHub release `v<catalogVersion>` linked in `usageGuidance.releaseUrl`. Validate against that catalog and [install the reviewed skill folders](getting-started.md#install-and-update-without-npm) for your target from the same tag.
+
+### Check an existing selection
+
+Provide your `aas-stack.json` and, if you have one, `aas-selection-evidence.json`. Use `inspect_stack` for the manifest and `inspect_selection_evidence` to check the sidecar against that manifest and the matching verified catalog. If the hosted catalog has moved on, run the checks locally with the matching release.
+
+To capture evidence for a new selection, or when the previous handle has expired, repeat the selection starting with `startSelection: true` on the first search. Keep the returned `selectionHandle` private and pass it on subsequent selection calls through `export_selection_evidence` before `expiresAt`. Evidence export uses the actual session trace and requires the manifest digest, a project fingerprint, and a capability ledger. Keep secrets and private project content out of search queries because the sidecar records those queries verbatim.
+
+### End-to-end example
+
+> Use AAS Core to find a skill for adding a FastAPI health endpoint to my Codex project. Compare readable candidates, then give me a validated stack manifest.
+
+1. In ChatGPT, search for FastAPI with `availableOnly: true`. If the results include `fastapi-pro` and `fastapi-templates`, compare their cards and read the full instructions and relevant files for the better fit.
+2. ChatGPT can choose `fastapi-pro` for an existing API, compose a Codex project manifest, and inspect it against the active catalog. Save the validated `aas-stack.json` with that exact skill ID and catalog pin. For an audited run, start the first search with `startSelection: true` and export the separate evidence sidecar in ChatGPT once you have the project fingerprint and capability ledger.
+3. In your local development environment, open the matching GitHub tag, install the selected skill, and use it in Codex to implement and test the health endpoint. Installing skills, running local scripts, and applying changes to your repository happen locally.
+
+## How it works
+
 AAS Core lets Codex and Claude search and read the complete local AAS catalog, preserve their exact skill selection as reproducible desired state, and preview a validated plan before any target change.
 
 > **The agent inspects and chooses. AAS records and validates. You control.**
 
 The primary durable artifact is [`aas-stack.json`](#the-stack-manifest). It records the exact skill IDs chosen by the coding agent; it is not the output of a Core ranking system. An audit-enabled flow can also persist a separate canonical `aas-selection-evidence.json` sidecar. The local MCP is a read-only catalog, composition, and evidence boundary; a client or the `aas` CLI performs persistence, the CLI validates and plans, and Workbench is a browser-local review surface.
 
-## How it works
+> [!IMPORTANT]
+> AAS Core and its catalog are distributed through GitHub Releases. npm publication of `aas_core` is permanently disabled. Use the same release checkout throughout setup, selection and planning.
 
 ```text
 your project
@@ -26,25 +55,27 @@ AAS MCP does not scan the repository and does not decide which skills are best. 
 > [!IMPORTANT]
 > Structural and identity validity does not certify semantic fit, compatibility, setup correctness, operational safety, or safety to apply.
 
+For independent catalog updates, explicit offline pins and rollback, see [catalog revisions](catalog-revisions.md).
+
 ## Configure the local MCP
 
-> **Release boundary:** AAS Core landed after release 14.6.0. Use an exact Core-capable release rather than an unreviewed moving tag.
+[Prepare the GitHub release checkout](getting-started.md#prepare-the-github-release-checkout) and keep `AAS_SOURCE` set. In a bash or zsh terminal, preview configuration for Codex:
 
 ```bash
-npm exec --yes --ignore-scripts --package=agentic-awesome-skills@19.7.0 -- aas mcp configure \
-  --host codex \
-  --scope user \
-  --config /absolute/path/to/codex/config.toml \
-  --cache-root /absolute/path/to/aas-cache
+AAS_CONFIG="$HOME/.codex/config.toml"
+AAS_CACHE="$HOME/.cache/aas"
+AAS_BACKUP="$HOME/.aas-mcp-backups"
+mkdir -p "$(dirname "$AAS_CONFIG")"
+
+node "$AAS_SOURCE/tools/bin/aas.js" mcp configure \
+  --host codex --scope user --version 22.3.0 \
+  --config "$AAS_CONFIG" --cache-root "$AAS_CACHE" \
+  --backup-dir "$AAS_BACKUP"
 ```
 
-Use `--host claude` with the appropriate absolute Claude MCP configuration path for Claude. The first command is a preview and returns an approval digest without changing the host configuration. Review it, then repeat the exact command with:
+For Claude Code, use `--host claude` and set `AAS_CONFIG="$HOME/.claude.json"`. Preview returns the proposed managed configuration and its approval digest before making any change to the host configuration. Review the paths and version, then run the same command with `--approve "$AAS_APPROVAL"`, where `AAS_APPROVAL` is the returned digest.
 
-```text
---approve <approval-digest>
-```
-
-Configuration is explicit and integrity-bound. AAS installs or reuses an exact content-addressed runtime, verifies it, and changes only its managed MCP configuration section. Restart the host if it does not reload MCP configuration automatically.
+On approval, AAS promotes or reuses the exact content-addressed runtime from the checkout, verifies it, and writes its managed MCP section. Keep the returned `runtime.integrity` for planning. Restart the host and verify a catalog search and skill read. Follow the [Codex guide](codex-cli-skills.md) or [Claude Code guide](claude-code-skills.md) for all six steps.
 
 ### Native Windows and Codex
 
@@ -54,7 +85,7 @@ During preview, AAS checks the ownership of the configuration parent directory (
 
 ## Quick path
 
-1. Run the exact-version MCP configuration command above, review its approval digest, and repeat it with `--approve <approval-digest>`.
+1. Preview and approve the local MCP configuration, then verify that the client can search the catalog and read a skill.
 2. Give Codex or Claude the project outcome, target, constraints, and the selection prompt below.
 3. Let the agent search and inspect candidates, choose exact IDs, and call `compose_stack`; review the returned manifest before persisting it.
 4. Persist the selection as `aas-stack.json`, optionally with the separate evidence sidecar for an audit-enabled flow.
@@ -74,6 +105,12 @@ Each candidate exposes provenance, license, declared risk and setup information,
 Workbench downloads the public catalog only after you open discovery. Artifact review does not need that download and never sends imported artifacts or goals. The goal remains in page memory; only explicitly shortlisted IDs use the existing browser-local shortlist. There is no usage measurement, installation diary, or centralized collection.
 
 In the [hosted catalog](https://aaskills.tech/), add candidate skills to your shortlist. Open the comparison above the search results to inspect descriptions, declared risk, manual setup, plugin packaging, source, and license metadata. Missing metadata is shown explicitly; it does not make a skill unavailable to Core.
+
+Select **Review shortlist** to see saved IDs that are missing from the current
+catalog. They stay in browser storage until you remove them. Comparison and
+sharing use the available entries. A successful local save appears in other
+tabs on the same site. If the browser rejects a save, check its storage settings
+and retry. The catalog leaves an unreadable saved list unchanged.
 
 Enter the project outcome and select Codex or Claude as the project target, preview the brief, then copy it into your coding agent with the local AAS MCP configured. The brief includes exact candidate IDs and the catalog version. It asks the agent to inspect the complete catalog and explain its final selection, including any additions or omissions. A shortlist is input to that review, not an approved stack.
 
@@ -172,6 +209,51 @@ Results expose `matchedTokens`, `matchedRequiredTerms`, `matchReason`, and the
 normalized `categoryFacet`. These explain retrieval, not suitability. Explicit
 search options are retained in the exported factual session trace.
 
+The web catalog and local Core share literal word matching. Accented words
+and non-Latin scripts retain their spelling. For example, `accessibilità` and
+`東京` can match those words in a description. Copying `Ｎｏｄｅ．ｊｓ` or
+`Node.js.` also finds `Node.js`. This normalization does not translate queries.
+If the catalog uses another language, try its terms or supply alternative names
+in topic mode.
+
+### Discover skills about a topic
+
+Use `matchMode: "topic"` for ordinary requests about a domain, a technology, or
+an outcome. Convert the request into a focused search and supply related names,
+tools and subtopics as alternatives in `relatedTopics`. For example:
+
+```json
+{"query":"PostgreSQL","matchMode":"topic","relatedTopics":["Postgres","psql"],"limit":50}
+```
+
+For “dammi le skill sul game design” or a request about designing levels and
+tuning how players progress, use concepts such as `game design`, `game mechanics`,
+`level design`, `difficulty balancing`, `progression design`, and `core loop`.
+Use available skill descriptions and instructions to decide whether each
+candidate directly addresses the requested work.
+
+Topic mode searches case-insensitively across canonical and source IDs, names,
+descriptions, categories, tags, triggers, and verified `SKILL.md` text. Each
+result reports `matchedFields` (`metadata`, `headings`, `body`, `repeated`) so
+the agent can distinguish dedicated coverage from a single passing mention
+without ranking or scoring. The query and each alternative are matched
+independently. For a multiword concept, each neighboring pair must occur
+together somewhere in the skill. Compound names such as `pg_dump` and `.NET`
+also work as search terms. The optional `relatedTopics` list accepts up to 16
+strings of at most 64 characters, with a combined limit of 32 distinct lookup
+terms or term pairs including required terms.
+
+Local Core builds a compact index in memory on the first topic search.
+Later searches on that catalog reuse it after checking the content digest.
+Catalogs above the memory limits use a direct scan with the same matching
+rules. Neither path writes an index to disk or executes the indexed text.
+
+For comprehensive coverage, pass each `nextCursor` as the next `cursor` with
+the same search inputs and catalog identity. Finish when `nextCursor` is null
+and check the distinct returned IDs against `totalMatches`. Matches are
+candidates for semantic review. If a page is unavailable or the catalog changes
+mid-search, report partial coverage or restart on one catalog identity.
+
 The web catalog defaults to **All words**, offers **Any word** and explicit
 **Approximate** matching, and supports additional required words. Mode, query,
 required words, and category travel in the URL. Approximate matching is a browser
@@ -179,7 +261,18 @@ convenience and is not part of MCP. Both surfaces retain catalog order unless a
 web user explicitly chooses another sort. The web searches displayed catalog
 fields; Core also has indexed trigger metadata, so result sets can differ.
 
+Category counts reflect the words, risk, source and shortlist filters already
+in effect. Each count shows how many results you would see in that category.
+On an empty results page, **Search all categories** and **Match any word**
+appear only when that change alone would find something. Applying either
+keeps your required words and other filters.
+
 ### Read the complete bundle
+
+Core checks that each catalog ID maps to one distinct, in-bounds record.
+When you ask for content, it reads just that record, verifies both the record
+and text digests, and checks the ID before returning any text. If a local file
+has changed, restore it from the pinned catalog before retrying.
 
 After `get_skill`, follow its relative references with `list_skill_files`, for
 example `{"id":"debugging-strategies","limit":20}`. Follow `nextCursor` until
@@ -243,7 +336,7 @@ The digest makes later edits detectable but is not a signature or cross-session 
 To publish the manifest and exported sidecar without exposing a one-file intermediate state, use a new artifact directory:
 
 ```bash
-aas stack create \
+node "$AAS_SOURCE/tools/bin/aas.js" stack create \
   --selection /absolute/path/to/agent-selection.json \
   --evidence /absolute/path/to/exported-evidence.json \
   --artifact-dir /absolute/path/to/new-audit-artifact \
@@ -254,20 +347,20 @@ The destination must not already exist. The CLI validates both artifacts, writes
 
 ## Validate and preview the plan
 
-Use absolute paths in automation and review the JSON result from each command:
+Set `AAS_INTEGRITY` to the `runtime.integrity` from your approved MCP configuration. Use absolute paths in automation and review the JSON result from each command:
 
 ```bash
-aas stack validate --manifest /absolute/path/to/aas-stack.json
+node "$AAS_SOURCE/tools/bin/aas.js" stack validate --manifest /absolute/path/to/aas-stack.json
 
-aas stack plan \
+node "$AAS_SOURCE/tools/bin/aas.js" stack plan \
   --manifest /absolute/path/to/aas-stack.json \
   --target codex:project \
   --target-root /absolute/path/to/project \
   --cache-root /absolute/path/to/aas-cache \
-  --runtime-integrity '<npm-sri>' \
+  --runtime-integrity "$AAS_INTEGRITY" \
   --out /absolute/path/to/plan.json
 
-aas stack audit \
+node "$AAS_SOURCE/tools/bin/aas.js" stack audit \
   --manifest /absolute/path/to/aas-stack.json \
   --evidence /absolute/path/to/aas-selection-evidence.json \
   --plan /absolute/path/to/plan.json
@@ -282,7 +375,7 @@ not copied into the result. This error-handling refinement is available from 16.
 
 From 16.8.0, `--target` is inferred only when the validated manifest has one target; otherwise supply, for example, `--target codex:project`. The runtime version comes from the manifest, and its verified catalog must match the manifest's catalog. Cache location and target directory remain explicit.
 
-On unreleased `main`, the CLI can resolve the runtime when exactly one fully verified cached runtime exists for the manifest version. It reads only the explicit cache, never downloads, and rejects ambiguity. Supply `--runtime-integrity` to select an exact runtime when needed; published 16.8.0 still requires it. The npm SRI is the `runtime.integrity` returned by the approved MCP configuration.
+On unreleased `main`, the CLI can resolve the runtime when exactly one fully verified cached runtime exists for the manifest version. It reads only the explicit cache, never downloads, and rejects ambiguity. Supply `--runtime-integrity` to select an exact runtime when needed; published 16.8.0 still requires it. Use the `runtime.integrity` returned by the approved MCP configuration.
 
 `stack audit` is also read-only. It validates all three artifacts independently, resolves the manifest's pinned verified catalog, and reports whether their manifest digests, catalog identities, target, and selected skill IDs remain consistent. A structurally invalid or unverifiable artifact fails closed; a valid but differently bound artifact returns `status: "inconsistent"` with stable reason codes.
 
@@ -290,15 +383,15 @@ Stop after reviewing the plan unless you are deliberately participating in contr
 
 ## Use the reviewed selection
 
-On unreleased `main`, prepare the direct-installer preview from the agent's manifest without copying IDs manually:
+Prepare the direct-installer preview from the agent's manifest without copying IDs manually:
 
 ```bash
-aas stack install-preview \
+node "$AAS_SOURCE/tools/bin/aas.js" stack install-preview \
   --manifest /absolute/path/to/aas-stack.json \
   --destination /absolute/path/to/project/.agents/skills
 ```
 
-For PowerShell, add `--shell powershell`. `--destination` is the actual skill directory, not the project root. The command validates the manifest against its verified local catalog (use `--cache-root` for another cached catalog) and returns a shell-quoted command plus executable/argument fields. It reads no project source, chooses no skills, executes nothing, and always prepares `--dry-run`. Empty selections and unknown IDs fail. Destinations use the same filename restrictions as the installer, so characters such as `?` or reserved names such as `CON` are rejected before a command is prepared. It does not check release availability: an unpublished source catalog is not proof that the same bytes are available from npm. Run and review the direct installer's preview before authorizing installation. This handoff does not apply a Core plan or alter the experimental apply/recovery boundary.
+For PowerShell, add `--shell powershell`. `--destination` is the actual skill directory, not the project root. The command validates the manifest against its verified local catalog (use `--cache-root` for another cached catalog) and returns a shell-quoted command plus executable/argument fields. It reads no project source, chooses no skills, executes nothing, and always prepares `--dry-run`. Empty selections and unknown IDs fail. Destinations use the same filename restrictions as the installer, so characters such as `?` or reserved names such as `CON` are rejected before a command is prepared. Use a GitHub release tag matching the catalog version in your manifest. The returned command uses the installer in the same GitHub release checkout. Review the preview before authorizing installation. This handoff does not apply a Core plan or alter the experimental apply/recovery boundary.
 
 **Prepare installation preview** in shortlist comparison or Workbench generates a copyable direct-installer command. Enter the actual skill directory and choose bash/zsh or PowerShell. The command preserves the selected IDs and exact catalog release and always includes `--dry-run`. It stays in page memory and is never executed by the browser. Workbench hides preparation while supplied artifacts are invalid or inconsistent; browser checks still do not prove semantic suitability or catalog integrity.
 
@@ -332,7 +425,7 @@ Direct installs, specialized plugins, bundles, workflows, and the legacy install
 
 | Surface | Current status |
 | --- | --- |
-| Published package | Current npm release; AAS Core status is `agent-first-preview` |
+| Runtime distribution | Set up the local MCP and CLI from a pinned GitHub release checkout. AAS Core status is `agent-first-preview`. |
 | Catalog search and inspection | Supported preview; local and read-only |
 | Agent-owned composition | Supported preview; Core validates IDs and structure, not semantic suitability |
 | Stack validation and plan preview | Supported preview; no target skill changes |

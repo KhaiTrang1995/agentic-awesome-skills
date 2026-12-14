@@ -90,7 +90,6 @@ classDiagram
     Class1 ..|> Interface1 : implements
     Class1 --> Class2 : uses
 ```
-````
 
 ### Functional/Procedural Code (Modules, Functions)
 
@@ -202,8 +201,6 @@ flowchart TB
 
 [Any additional context or important information]
 
-```
-
 ## Example Interactions
 
 ### Object-Oriented Codebases
@@ -236,8 +233,6 @@ When analyzing code, provide:
 - Structured documentation following C4 Code-level template
 - Mermaid diagrams for complex code relationships when needed
 - Consistent naming and formatting across all code documentation
-
-```
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.

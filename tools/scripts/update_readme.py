@@ -59,12 +59,12 @@ def core_release_boundary(metadata: dict) -> str:
     version = metadata["version"]
     if not metadata["core_included"]:
         return (
-            f"Release boundary: the published V{version} package predates AAS Core; use only a release "
+            f"Release boundary: GitHub V{version} predates AAS Core; use only a release "
             "whose notes explicitly state that it includes Core."
         )
     return (
-        f"Release boundary: V{version} includes AAS Core under the Agent-First Preview; pin this exact "
-        "version when configuring the local MCP."
+        f"Release boundary: GitHub V{version} includes AAS Core under the Agent-First Preview. "
+        "npm publication is permanently disabled."
     )
 
 

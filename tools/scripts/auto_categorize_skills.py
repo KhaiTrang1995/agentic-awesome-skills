@@ -10,11 +10,11 @@ Usage:
 
 import os
 import re
-import json
 import sys
 import argparse
 import yaml
 from _project_paths import find_repo_root
+from _yaml_loader import safe_load
 
 # Ensure UTF-8 output for Windows compatibility
 if sys.platform == 'win32':
@@ -125,7 +125,7 @@ def categorize_skill(skill_name, description):
     
     # Return the category with highest score
     if scores:
-        best_category = max(scores, key=scores.get)
+        best_category = max(scores, key=scores.__getitem__)
         return best_category
     
     return None
@@ -157,7 +157,7 @@ def auto_categorize(skills_dir, dry_run=False):
                 body = content[fm_match.end():]
                 
                 try:
-                    metadata = yaml.safe_load(fm_text) or {}
+                    metadata = safe_load(fm_text) or {}
                 except yaml.YAMLError as e:
                     print(f"⚠️ {skill_id}: YAML error - {e}")
                     continue

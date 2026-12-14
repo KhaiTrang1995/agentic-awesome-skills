@@ -133,13 +133,13 @@ tools: [claude, cursor, gemini]
 - **What it is:** SPDX license identifier for the upstream source material
 - **Format:** A valid SPDX expression (e.g. `MIT`, `Apache-2.0`, `CC-BY-4.0`)
 - **Example:** `license: MIT`
-- **When to use:** Declare when `source_repo` points to material under a known license. Omitting it signals "license not verified" to downstream tooling.
+- **When to use:** For an external import, declare the verified upstream license and retain required license/NOTICE files with the bundle. The schema permits legacy omissions; that does not establish redistribution rights for a new submission.
 
 #### `license_source` *(optional)*
 - **What it is:** Direct URL to the upstream license file
 - **Format:** Full URL string
 - **Example:** `license_source: "https://github.com/owner/repo/blob/main/LICENSE"`
-- **When to use:** Include alongside `license:` so automated tooling can verify the claim. If the upstream repo has no LICENSE file, omit this field.
+- **When to use:** Include alongside `license:` with a link to the upstream license, preferably pinned to the reviewed revision. A URL is evidence of the claim, not a substitute for required notices. If no license grants redistribution, clarify permission before importing.
 
 ### Source-credit contract
 
@@ -147,7 +147,7 @@ tools: [claude, cursor, gemini]
 - `source_type: official` means the repo must appear in `README.md` under `### Official Sources`.
 - `source_type: community` means the repo must appear in `README.md` under `### Community Contributors`.
 - `source: self` plus `source_type: self` is the correct shape for original repository content.
-- PR CI checks README credit coverage for changed skills, so missing or misbucketed repo credits will block the PR once `source_repo` is declared.
+- PR CI previews generated README attribution from changed head metadata and the editorial `data/source-credits.json` ledger. Declare accurate provenance; ordinary new imports do not require hand-editing README credit sections. Custom descriptions and legacy corrections belong in the ledger. Canonical sync owns the rendered README blocks.
 
 ---
 

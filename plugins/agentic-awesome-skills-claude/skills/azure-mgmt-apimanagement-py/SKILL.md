@@ -36,6 +36,10 @@ client = ApiManagementClient(
 )
 ```
 
+## Write and policy boundary
+
+Examples create paid infrastructure, publish access products and replace API policies. Confirm subscription/resource/API and authorized effects before execution. Preserve existing policy XML and inherited base policies, review the exact diff, and validate authentication/routing afterward; a sample full-policy replacement can remove existing protections. Do not use placeholder secret values or expose subscription keys.
+
 ## Create APIM Service
 
 ```python
@@ -164,7 +168,7 @@ subscription = client.subscription.create_or_update(
     )
 )
 
-print(f"Subscription key: {subscription.primary_key}")
+print(f"Created subscription: {subscription.name}")  # Never log subscription keys.
 ```
 
 ## Set API Policy
@@ -278,7 +282,7 @@ user = client.user.create_or_update(
 6. **Version your APIs** using APIM's versioning features
 
 ## When to Use
-This skill is applicable to execute the workflow or actions described in the overview.
+Use the Python guide to configure API Management gateways, products, APIs and policies.
 
 ## Limitations
 - Use this skill only when the task clearly matches the scope described above.
